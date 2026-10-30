@@ -50,3 +50,27 @@ Verify the framework, library and language setup matches the initial project bas
 
 `uvie/` contains docs, config, src, sdk, tests, benchmarks, datasets, scripts, research.
 Core Python package lives under `uvie/src/uvie/`. Public interfaces: MCP, REST, Python SDK.
+
+## Completed phases
+
+| Phase | Status | Deliverable |
+|-------|--------|-------------|
+| P00 bootstrap | DONE | Git, venv, quality gates, docs, config, domain, media pipeline, security |
+| P01/P02 domain/contracts/config | DONE | Domain models, schemas, ports, config loader, contract tests |
+| P03/P04 media pipeline | DONE | Image processor, validator, security path validation, temp store |
+| P04/P05 VLM adapter + image Q&A | DONE | Ollama adapter, task router, result normalizer, image analysis service |
+| P05/P06 colour/metadata/geometry | DONE | Pillow color analyzer, color analysis service |
+| P06/P07 OCR/document extraction | DONE | Tesseract OCR adapter, document analysis service |
+| P07/P08 layout/spatial analysis | DONE | OpenCV layout analyzer, layout analysis service |
+| P08/P09 video probe + sampling | DONE | OpenCV video processor, video analysis service |
+| P10 MCP server (model-agnostic) | DONE | 7 MCP tools over stdio, cli entry point |
+| P11/P12 REST API + Python SDK | DONE | FastAPI routes, app factory, SDK client (in-process + HTTP) |
+| P09 visual reasoning orchestration | DONE | Visual reasoning orchestrator, prompt injection prevention, evidence aggregation |
+
+## Next phases (pick up here)
+
+1. **P13 OpenCode + Big Pickle integration** (UVIE-SP-13): Configure UVIE as a local MCP server in OpenCode; confirm Big Pickle can discover and invoke tools; add repo-level agent instructions.
+2. **P14 Evaluation and performance** (UVIE-SP-14): Versioned evaluation set, metrics, thresholds, benchmark report.
+3. **P15 Security and release** (UVIE-SP-15): Security review, packaging, installation guide, release manifest, regression suite.
+
+Do not start P13–P15 until P00–P12 are verified green (quality gates pass).

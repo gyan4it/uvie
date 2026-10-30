@@ -23,12 +23,37 @@ Semantic Versioning.
 - Resolved Python version open decision: `requires-python = ">=3.11"`
   (dev environment validated on 3.14.7).
 
-- Initial repository bootstrap (P00): directory layout, pyproject.toml,
-  .gitignore, config, docs, AGENTS.md, README.md, CHANGELOG.md,
-  CONTRIBUTING.md, SECURITY.md, LICENSE.
-- ADR-0001: project bootstrap and governance.
-- Package skeleton under `src/uvie/` (ports only, no behaviour).
-- Test skeleton under `tests/`.
+### Added (P03–P12, P09)
+
+- Secure media pipeline (P03/P04): Pillow image processor with EXIF
+  orientation, metadata and bounded model input; media validator with
+  content sniffing, extension-mismatch rejection and pixel/file limits;
+  security path validator with allowed roots, traversal rejection and
+  default-deny; temp store with retention and cleanup.
+- VLM adapter and image Q&A (P04/P05): Ollama adapter implementing
+  VisionModelAdapter, default task router, result normalizer, image
+  analysis service; fake-adapter unit tests.
+- Deterministic colour analysis (P05/P06): Pillow median-cut colour
+  analyzer (RGB/HEX/HSV, pixel share, alpha compositing), color analysis
+  service.
+- OCR and document extraction (P06/P07): Tesseract OCR adapter with lazy
+  import and graceful degradation, document analysis service.
+- Layout and spatial analysis (P07/P08): OpenCV contour-based layout
+  analyzer (regions, alignment groups, spacing stats), layout analysis
+  service.
+- Video probe and frame sampling (P08/P09): OpenCV VideoCapture video
+  processor (probe, bounded timestamped frame extraction, temp file
+  cleanup), video analysis service; no ffmpeg dependency.
+- Visual reasoning orchestration (P09): Visual reasoning orchestrator
+  coordinating color/OCR/layout/video/VLM capabilities; prompt-injection
+  prevention; evidence aggregation separating measured facts, extracted
+  text and model interpretation.
+- MCP server (P10): UvieMCPServer exposing 7 approved tools over stdio
+  using the official MCP Python SDK; cli entry point (`uvie.cli:main`);
+  tool registry with safe error mapping.
+- REST API and Python SDK (P11/P12): FastAPI routes for all 7 tools plus
+  health; app factory with service injection; path validation on every
+  request; Python SDK client with in-process and HTTP (httpx) modes.
 
 ### Changed
 
