@@ -66,7 +66,7 @@ class TempStore:
         now = time.time()
         removed = 0
         for temp_file in list(self._files.values()):
-            if now - temp_file.created_at > self.retention_seconds:
+            if now - temp_file.created_at >= self.retention_seconds:
                 self.cleanup_file(temp_file)
                 removed += 1
         return removed

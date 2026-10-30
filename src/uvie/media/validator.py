@@ -85,6 +85,38 @@ def sniff_mime_type(path: Path) -> str | None:
     return None
 
 
+# Map of file extension to expected MIME type for extension/content
+# mismatch rejection. Only extensions with a definite, single MIME type
+# are listed; anything not in this map is not rejected on extension alone.
+_EXTENSION_TO_MIME: dict[str, str] = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".bmp": "image/bmp",
+    ".tif": "image/tiff",
+    ".tiff": "image/tiff",
+    ".mp4": "video/mp4",
+    ".mkv": "video/mkv",
+}
+
+
+def _check_extension_mismatch(path: Path, mime_type: str) -> None:
+    """Reject a file whose extension does not match its detected content type.
+
+    Extension alone is never trusted, but an explicit mismatch between the
+    extension and the content signature is treated as unsupported media.
+    Extensions with no defined mapping are not rejected on this basis.
+    """
+    expected = _EXTENSION_TO_MIME.get(path.suffix.lower())
+    if expected is not None and expected != mime_type:
+        raise MediaValidationError(
+            lookup_error("MEDIA_UNSUPPORTED").code,
+            f"File extension {path.suffix} does not match detected content type {mime_type}.",
+        )
+
+
 def validate_media_file(
     path: str | os.PathLike[str],
     allowed_roots: list[str] | None = None,
