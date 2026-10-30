@@ -1,0 +1,26 @@
+service:
+  host: "127.0.0.1"
+  port: 8765
+  log_level: "INFO"
+
+security:
+  allowed_input_roots:
+    - "C:/UVIE/workspace"
+  allow_remote_urls: false
+  max_image_bytes: 20000000
+  max_video_bytes: 200000000
+  max_pixels: 40000000
+
+processing:
+  max_concurrent_vlm_requests: 1
+  max_video_duration_seconds: 300
+  max_video_frames: 48
+  video_sampling_fps: 1
+  temp_retention_minutes: 30
+
+models:
+  default_vision_adapter: "ollama"
+  ollama:
+    base_url: "http://127.0.0.1:11434"
+    model_id: "CONFIGURE_AFTER_BENCHMARK"
+    timeout_seconds: 180

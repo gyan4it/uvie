@@ -1,0 +1,17 @@
+# Model profiles - select after benchmarking on target hardware.
+# Do not commit model weights or digests here; record only identifiers.
+
+profiles:
+  qwen25_vl_3b:
+    adapter: "ollama"
+    model_id: "qwen2.5-vl:3b"
+    capability: ["image.analyze", "visual_question"]
+    note: "Candidate compact VLM; verify licence, runtime support and memory before pinning."
+
+  transformers_vlm:
+    adapter: "transformers"
+    model_id: "CONFIGURE_AFTER_BENCHMARK"
+    capability: ["image.analyze"]
+    note: "Future Transformers adapter; add after baseline."
+
+active_profile: "CONFIGURE_AFTER_BENCHMARK"

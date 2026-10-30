@@ -1,0 +1,91 @@
+[project]
+name = "uvie"
+version = "0.1.0"
+description = "Universal Vision Intelligence Engine - local-first visual-intelligence service"
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "UVIE Development Package" }]
+keywords = ["vision", "vlm", "mcp", "computer-vision", "ocr"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "fastapi>=0.110.0,<0.144",
+    "pydantic>=2.5.0,<3",
+    "python-multipart>=0.0.6,<0.1",
+    "pyyaml>=6.0.1,<7",
+    "httpx>=0.27.0,<1",
+    "mcp>=1.0.0,<2",
+    "opencv-python>=4.8.0,<5",
+    "pillow>=10.0.0,<13",
+    "numpy>=1.26.0,<3",
+    "uvicorn>=0.27.0,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0,<10",
+    "pytest-asyncio>=0.23.0,<1",
+    "ruff>=0.8.0,<1",
+    "mypy>=1.8.0,<2",
+    "types-pyyaml>=6.0.0",
+]
+docs = [
+    "mkdocs>=1.5.0,<2",
+    "mkdocs-material>=9.0.0,<10",
+]
+
+[project.scripts]
+uvie = "uvie.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+packages = ["src/uvie"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "S"]
+ignore = ["E501", "B008"]
+unfixable = ["S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "B017", "S104"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+strict_optional = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "real_model: tests requiring a configured local model (opt-in)",
+    "integration: integration tests",
+    "contract: contract tests",
+    "evaluation: evaluation tests",
+]
+addopts = ["-m", "not real_model"]
+log_cli = false
