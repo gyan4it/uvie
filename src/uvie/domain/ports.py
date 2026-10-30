@@ -111,3 +111,16 @@ class ResultNormalizer(Protocol):
 
     def normalize(self, request: AnalysisRequest, observation: ModelObservation) -> AnalysisResult:
         """Normalize an observation into an AnalysisResult."""
+
+
+@runtime_checkable
+class VisualReasoningOrchestrator(Protocol):
+    """Orchestrate compound visual reasoning across CV, OCR, layout, video and VLM."""
+
+    def reason(
+        self,
+        question: str,
+        asset: MediaAsset,
+        capabilities: list[str] | None,
+    ) -> dict[str, Any]:
+        """Run selected capabilities and aggregate evidence into a structured answer."""
