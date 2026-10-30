@@ -7,8 +7,8 @@ FR-005,P1,intelligence.ocr,uvie_read_document,OCR benchmark baseline,P06,DONE
 FR-006,P1,intelligence.cv,uvie_analyze_layout,coordinate tests,P08,DONE
 FR-007,P1,intelligence.vlm,uvie_visual_question,grounding tests,P08,NOT_STARTED
 FR-008,P1,application,uvie_compare_images,comparison tests,P10,NOT_STARTED
-FR-009,P1,intelligence.video,uvie_analyze_video,timestamp tests,P09,NOT_STARTED
-FR-010,P1,intelligence.video,uvie_analyze_video,timeline tests,P09,NOT_STARTED
+FR-009,P1,intelligence.video,uvie_analyze_video,timestamp tests,P09,DONE
+FR-010,P1,intelligence.video,uvie_analyze_video,timeline tests,P09,DONE
 FR-011,P1,intelligence.vlm,uvie_analyze_video / uvie_visual_question,video QA tests,P09,NOT_STARTED
 FR-012,P0,adapters.mcp,uvie_analyze_image / uvie_analyze_video / uvie_extract_colors / uvie_analyze_layout / uvie_read_document / uvie_compare_images / uvie_visual_question,MCP contract tests,P10,DONE
 FR-013,P1,api,REST endpoints,API contract tests,P12,NOT_STARTED
