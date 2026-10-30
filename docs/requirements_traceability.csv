@@ -11,8 +11,8 @@ FR-009,P1,intelligence.video,uvie_analyze_video,timestamp tests,P09,DONE
 FR-010,P1,intelligence.video,uvie_analyze_video,timeline tests,P09,DONE
 FR-011,P1,intelligence.vlm,uvie_analyze_video / uvie_visual_question,video QA tests,P09,NOT_STARTED
 FR-012,P0,adapters.mcp,uvie_analyze_image / uvie_analyze_video / uvie_extract_colors / uvie_analyze_layout / uvie_read_document / uvie_compare_images / uvie_visual_question,MCP contract tests,P10,DONE
-FR-013,P1,api,REST endpoints,API contract tests,P12,NOT_STARTED
-FR-014,P1,sdk/python,Python SDK client methods,SDK contract tests,P12,NOT_STARTED
+FR-013,P1,api,REST endpoints,API contract tests,P12,DONE
+FR-014,P1,sdk/python,Python SDK client methods,SDK contract tests,P12,DONE
 FR-015,P0,adapters.models,VisionModelAdapter port,adapter fakes + registry tests,P05,NOT_STARTED
 FR-016,P0,domain / config,YAML + env overrides,config loader tests,P03,DONE
 FR-017,P0,domain,All public interfaces,contract tests,P03,DONE
