@@ -4,7 +4,7 @@ FR-002,P0,intelligence.vlm,uvie_analyze_image / uvie_visual_question,contract + 
 FR-003,P0,intelligence.cv,uvie_extract_colors,unit tests (synthetic fixtures),P06,DONE
 FR-004,P0,media,uvie_analyze_image (metadata),unit tests,P06,DONE
 FR-005,P1,intelligence.ocr,uvie_read_document,OCR benchmark baseline,P06,DONE
-FR-006,P1,intelligence.cv,uvie_analyze_layout,coordinate tests,P08,NOT_STARTED
+FR-006,P1,intelligence.cv,uvie_analyze_layout,coordinate tests,P08,DONE
 FR-007,P1,intelligence.vlm,uvie_visual_question,grounding tests,P08,NOT_STARTED
 FR-008,P1,application,uvie_compare_images,comparison tests,P10,NOT_STARTED
 FR-009,P1,intelligence.video,uvie_analyze_video,timestamp tests,P09,NOT_STARTED
