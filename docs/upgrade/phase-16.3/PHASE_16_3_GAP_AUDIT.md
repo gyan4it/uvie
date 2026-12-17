@@ -28,12 +28,12 @@ rather than silently changed.
 | G-03 | OCR preprocessing is not adaptive | **IMPLEMENT** | B | Quality-driven decision engine; measured before/after comparison |
 | G-04 | Document audit text-granularity mismatch | **IMPLEMENT** | C | Page/structural context, table cells, headers/footers, changed-content reporting |
 | G-05 | `uvie_analyze_video` returns `MODEL_NOT_CONFIGURED` | **IMPLEMENTED** (bounded probe, not continuous perception) | A | Commit `32ebbe5` added a real ffprobe/ffmpeg probe, bounded frame sampling, per-frame VLM timeline and graceful no-VLM limitation. ADR-0007/0008 still forbid representing sparse sampling as continuous video perception |
-| G-06 | No genuine scanner asset | **BLOCKED** (environmental) | E | Must be recorded as a validation dependency, never simulated as real |
+| G-06 | No genuine scanner asset | **VALIDATED** (genuine scanner output) | E | Found the genuine 78-page image-only HP Scan PDF `BBL_2026e_0.pdf` (JPEG pages, no text layer) named as the source of the supplied brief. Live OCR-only run processed 30/30 pages, all `scanned`, no failures/skips, 13,701 OCR blocks |
 | G-07 | Document deadline cannot interrupt an in-flight VLM call | **IMPLEMENT** (visibility) + **RESOLVED** (investigation) | D | `httpx` request has no safe mid-flight cancel surface exposed by the adapter; make overrun explicit and documented |
 | G-08 | Logo pages classify as `mixed` | **RESOLVED** (accepted) | — | Unchanged by design; retained as accepted limitation |
 | G-09 | Complexity score cannot rank identical rasters | **RESOLVED** (accepted) | — | Deterministic tie-break by page order retained |
-| G-10 | No concurrency / multi-client testing | **IMPLEMENT** (mocked unit-level) + **DEFERRED** (real multi-client load) | Follow-up | `ToolRegistry.call_tool` serialises overlapping callers (lock); 3 mocked concurrency tests prove single in-flight call and lock release after error. Real multi-client concurrency remains deferred by the sequential resource constraint (§9) |
-| G-11 | Documents larger than 25 pages untested | **VALIDATED** (synthetic) | E | Added derived 30-page digital PDF regression (`max_pages=30`); order/aggregation preserved, all digital, VLM budget not exceeded, no failures/skips. Genuine large scanner asset remains untested. |
+| G-10 | No concurrency / multi-client testing | **VALIDATED** (mocked + live instrumented) + **DEFERRED** (real multi-client load) | Follow-up | `ToolRegistry.call_tool` serialises overlapping callers (lock); 3 mocked tests plus a live 4-thread run proved max in-flight 1 with all calls completed. Real multi-client load remains deferred by the sequential resource constraint (§9) |
+| G-11 | Documents larger than 25 pages untested | **VALIDATED** (synthetic + genuine) | E | Derived 30-page digital PDF regression passes; genuine 78-page HP Scan PDF processed 30/30 pages with order 1..30 preserved, all `scanned`, 13,701 OCR blocks, no failures/skips |
 
 ## Workstream-specific gap matrix
 
@@ -175,7 +175,7 @@ and examined with PyMuPDF before any tool call.
   text (4149 / 4852 / 5115 / 4040 chars) and **zero page images**. Live `uvie_analyze_pdf`
   reported `page_count=4`, `processed_pages=4`, `classifications={digital:4}`, all pages
   `native_text_only`, no failures/skips/errors, VLM budget 0. This is a **digital PDF**, not a
-  scanner capture, so it cannot satisfy G-06.
+  scanner capture, so it cannot itself satisfy G-06 — but it names the genuine scan validated below.
 - **G-02 (live VLM cache)** — with Ollama `qwen2.5vl:3b` running, two identical
   `uvie_visual_question` calls on `C:/UVIE/workspace/v6-scan/v6-p001.png` completed: first
   **68,626 ms** (real CPU VLM inference), second **28 ms**. Both returned the same summary
@@ -192,9 +192,20 @@ and examined with PyMuPDF before any tool call.
   blocks from Tesseract with measured confidence (e.g. `CHENNAI` 92, `SAHODAYA` 91,
   `SCHOOLS` 96) plus CV-measured regions. The asset is explicitly documented as rasterised
   (`PHASE_16_2_IMPLEMENTATION.md`), so per `DEFERRED_SCOPE_REGISTER.md` this is **not** genuine
-  scanner validation. G-06 stays **BLOCKED** pending a real scanner asset.
+  scanner validation of that derived fixture. However, the brief names its source as
+  `BBL_2026e_0.pdf`, and that original was located on the user's Desktop.
+- **G-06 (genuine scanner output — now VALIDATED)** — the located `BBL_2026e_0.pdf` was verified
+  with PyMuPDF: PDF 1.7, `creator: HP Scan`, `producer: iLovePDF`, 78 pages, each with exactly one
+  1241x1754 **JPEG** page image and **zero native text characters** — genuine scanner output, not
+  a rasterised fixture. Copied into the allowed root, live `uvie_analyze_pdf` with
+  `max_pages=30, max_vlm_pages=0` processed **30/30** pages: all `scanned`, profile
+  `scanned+image_pipeline`, order 1..30 preserved, **13,701** OCR text blocks, no
+  failures/skips/errors, VLM budget 0. A 2-page run produced 376 / 620 OCR blocks with
+  334 / 615 `ocr_detected`. This satisfies G-06 without simulation.
 - **Safety** — Ollama was started for the live VLM work and, after the first inference, the
   measured free RAM fell to **739 MB / 7884 MB (CRITICAL)** with `llama-server` at 2339 MB.
   The model was unloaded immediately (`ollama stop qwen2.5vl:3b`); health recovered to
-  **4054 MB free (48.6%)**. No unrelated tooling was stopped. Real multi-client load was
-  therefore not attempted.
+  **4054 MB free (48.6%)**. The VLM was not reloaded for the scan test; OCR-only validation
+  kept the 30-page run at **3491 MB free (OK)**. The Ollama server I started was stopped
+  afterwards. No unrelated tooling was stopped. Real multi-client load was therefore not
+  attempted.
