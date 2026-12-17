@@ -62,19 +62,21 @@ def _make_registry(
     image_service: Any | None = None,
     color_service: Any | None = None,
     document_service: Any | None = None,
+    video_service: Any | None = None,
 ) -> ToolRegistry:
     return ToolRegistry(
         image_service=image_service or _FakeImageService(),
         color_service=color_service or _FakeColorService(),
         document_service=document_service or _FakeDocumentService(),
         allowed_roots=["/allowed"],
+        video_service=video_service,
     )
 
 
 def test_list_tools_returns_all_seven() -> None:
     registry = _make_registry()
     tools = registry.list_tools()
-    assert len(tools) == 7
+    assert len(tools) == 11
     names = {t["name"] for t in tools}
     assert names == {
         "uvie_analyze_image",
@@ -84,6 +86,10 @@ def test_list_tools_returns_all_seven() -> None:
         "uvie_visual_question",
         "uvie_analyze_layout",
         "uvie_compare_images",
+        "uvie_perceive",
+        "uvie_audit_document",
+        "uvie_tile_image",
+        "uvie_analyze_pdf",
     }
     for tool in tools:
         assert "inputSchema" in tool
@@ -212,3 +218,128 @@ def test_map_exception_model_not_configured() -> None:
     )
     assert result["error"]["code"] == MODEL_NOT_CONFIGURED.code
     assert result["error"]["retryable"] is False
+
+
+class _FakeVideoService:
+    """Fake video service returning a probe plus two sampled frames."""
+
+    def __init__(self, frames: list[dict[str, Any]] | None = None) -> None:
+        self.calls: list[tuple[Any, int, float]] = []
+        self.frames = (
+            frames
+            if frames is not None
+            else [
+                {
+                    "source_name": "frame_0000.png",
+                    "mime_type": "image/png",
+                    "width": 64,
+                    "height": 48,
+                    "timestamp_ms": 0.0,
+                    "storage_ref": "C:/tmp/frame_0000.png",
+                },
+                {
+                    "source_name": "frame_0001.png",
+                    "mime_type": "image/png",
+                    "width": 64,
+                    "height": 48,
+                    "timestamp_ms": 1000.0,
+                    "storage_ref": "C:/tmp/frame_0001.png",
+                },
+            ]
+        )
+
+    def analyze_video(self, asset: Any, max_frames: int = 12, fps: float = 1.0) -> dict[str, Any]:
+        self.calls.append((asset, max_frames, fps))
+        return {
+            "status": "completed",
+            "source": {
+                "source_name": "video.mp4",
+                "mime_type": "video/mp4",
+                "width": 64,
+                "height": 48,
+                "duration_ms": 2000,
+                "storage_ref": asset.storage_ref,
+            },
+            "sampling": {
+                "max_frames": max_frames,
+                "requested_fps": fps,
+                "frame_count": len(self.frames),
+                "method": "opencv_uniform_sampling",
+                "limitation": "Sparse frame sampling is not continuous video perception.",
+            },
+            "frames": list(self.frames),
+            "limitations": ["Sparse frame sampling is not continuous video perception."],
+        }
+
+
+class _NoModelImageService:
+    """Image service whose analyze() raises a model-not-configured error."""
+
+    def analyze(self, request: Any, asset: Any) -> Any:
+        exc = RuntimeError("no model")
+        exc.code = MODEL_NOT_CONFIGURED.code  # type: ignore[attr-defined]
+        exc.message = "no model"  # type: ignore[attr-defined]
+        raise exc
+
+
+def test_call_analyze_video_with_vlm(tmp_path) -> None:
+    image_service = _FakeImageService()
+    video_service = _FakeVideoService()
+    registry = _make_registry(image_service=image_service, video_service=video_service)
+
+    vid = tmp_path / "video.mp4"
+    vid.write_bytes(b"fake-video")
+    registry._allowed_roots = [str(tmp_path)]
+
+    result = registry.call_tool(
+        "uvie_analyze_video",
+        {"source": str(vid), "question": "What happens?", "max_frames": 4, "fps": 2.0},
+    )
+
+    assert result["status"] == "completed"
+    res = result["result"]
+    assert res["source"]["source_name"] == "video.mp4"
+    assert res["sampling"]["frame_count"] == 2
+    assert res["vlm_used"] is True
+    assert len(res["timeline"]) == 2
+    assert res["timeline"][0]["observation"] == "A chart."
+    assert res["timeline"][0]["timestamp_ms"] == 0.0
+    assert res["timeline"][0]["source"] == "vlm"
+    # Frame Q&A uses the question over the visual_question task.
+    assert image_service.calls[0]["request"].question == "What happens?"
+    assert str(image_service.calls[0]["request"].task) == "visual_question"
+    # Sampling parameters are forwarded to the video service.
+    assert video_service.calls[0][1] == 4
+    assert video_service.calls[0][2] == 2.0
+
+
+def test_call_analyze_video_without_vlm_is_graceful(tmp_path) -> None:
+    image_service = _NoModelImageService()
+    video_service = _FakeVideoService()
+    registry = _make_registry(image_service=image_service, video_service=video_service)
+
+    vid = tmp_path / "video.mp4"
+    vid.write_bytes(b"fake-video")
+    registry._allowed_roots = [str(tmp_path)]
+
+    result = registry.call_tool(
+        "uvie_analyze_video", {"source": str(vid), "question": "What happens?"}
+    )
+
+    assert result["status"] == "completed"
+    res = result["result"]
+    assert res["vlm_used"] is False
+    assert res["timeline"] == []
+    assert any("unavailable" in lim for lim in res["limitations"])
+
+
+def test_call_analyze_video_without_service_reports_error(tmp_path) -> None:
+    registry = _make_registry(video_service=None)
+
+    vid = tmp_path / "video.mp4"
+    vid.write_bytes(b"fake-video")
+    registry._allowed_roots = [str(tmp_path)]
+
+    result = registry.call_tool("uvie_analyze_video", {"source": str(vid)})
+    assert result["status"] == "error"
+    assert result["error"]["code"] == "VIDEO_NOT_CONFIGURED"

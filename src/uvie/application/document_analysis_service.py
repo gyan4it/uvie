@@ -23,9 +23,17 @@ class DocumentAnalysisService:
         result = self._ocr_adapter.extract(asset)
         return {
             "engine": result.get("engine"),
+            "engine_version": result.get("engine_version"),
             "language": result.get("language"),
+            "preprocessing": list(result.get("preprocessing", [])),
+            "preprocessing_decision": result.get("preprocessing_decision"),
+            "coordinate_transform": result.get("coordinate_transform"),
+            "comparison": result.get("comparison"),
+            "coordinate_space": result.get("coordinate_space", "pixel"),
             "text": result.get("text", ""),
             "spans": list(result.get("spans", [])),
+            "lines": list(result.get("lines", [])),
             "reading_order": list(result.get("reading_order", [])),
             "uncertain": list(result.get("uncertain", [])),
+            "provenance": result.get("provenance", {}),
         }

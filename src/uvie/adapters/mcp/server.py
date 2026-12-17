@@ -22,7 +22,7 @@ from uvie.adapters.mcp.tools import ToolRegistry
 from uvie.application.color_analysis_service import ColorAnalysisService
 from uvie.application.document_analysis_service import DocumentAnalysisService
 from uvie.application.image_analysis_service import ImageAnalysisService
-from uvie.domain.ports import TaskRouter
+from uvie.application.video_analysis_service import VideoAnalysisService
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +36,7 @@ class UvieMCPServer:
         color_service: ColorAnalysisService,
         document_service: DocumentAnalysisService,
         allowed_roots: list[str],
+        video_service: VideoAnalysisService | None = None,
     ) -> None:
         self._server = Server("uvie")
         self._registry = ToolRegistry(
@@ -43,6 +44,7 @@ class UvieMCPServer:
             color_service=color_service,
             document_service=document_service,
             allowed_roots=allowed_roots,
+            video_service=video_service,
         )
         self._register_handlers()
 
@@ -79,44 +81,49 @@ class UvieMCPServer:
 
 
 def build_default_server() -> UvieMCPServer:
-    """Build an MCP server wired with fake (no-model) adapters.
+    """Build an MCP server wired with real adapters from configuration.
 
-    Used so the MCP server is discoverable and callable without downloading
-    any model. Real-model adapters require explicit benchmark and licence
-    approval; swap them in via configuration before enabling real inference.
+    Reads model ID and allowed roots from config (YAML + env overrides).
+    Real-model inference requires explicit benchmark and licence approval;
+    the configured model ID must be set in .env before enabling it.
     """
+    import os
+    from pathlib import Path
+
     from uvie.adapters.models.ollama_adapter import OllamaAdapter
+    from uvie.application.config_loader import load_config
     from uvie.application.image_analysis_service import ImageAnalysisService
-
-    class _FakeTaskRouter(TaskRouter):
-        def route(self, request: Any) -> str:
-            return "ollama"
-
-        def supports(self, task: str) -> bool:
-            return task in ("image.analyze", "visual_question")
-
-        def capabilities(self) -> dict[str, Any]:
-            return {}
-
-        def health_check(self) -> dict[str, Any]:
-            return {"status": "healthy"}
-
-        def analyze_image(self, asset: Any, question: str, options: dict[str, Any]) -> Any:
-            raise NotImplementedError
-
-        def analyze_video(self, asset: Any, question: str, options: dict[str, Any]) -> Any:
-            raise NotImplementedError
-
-        def close(self) -> None:
-            return None
-
     from uvie.application.result_normalizer import DefaultResultNormalizer
 
+    config_path = None
+    for candidate in [
+        Path(__file__).resolve().parents[3] / "config.yaml",
+        Path.cwd() / "config.yaml",
+        Path("C:/UVIE/uvie/config.yaml"),
+    ]:
+        if candidate and Path(candidate).exists():
+            config_path = candidate
+            break
+    config = load_config(config_path)
+
+    from uvie.application.routing import PolicyTaskRouter, RoutingPolicy
+
     adapter = OllamaAdapter(
-        base_url="http://127.0.0.1:11434",
-        model_id="CONFIGURE_AFTER_BENCHMARK",
+        base_url=str(config.models.ollama.base_url),
+        model_id=str(config.models.ollama.model_id),
+        timeout_seconds=int(config.models.ollama.timeout_seconds),
+        max_input_dimension=int(config.vision.default_max_dimension),
     )
-    router = _FakeTaskRouter()
+    router = PolicyTaskRouter(
+        {"ollama": adapter},
+        RoutingPolicy(
+            task_to_adapter={
+                "image.analyze": "ollama",
+                "visual_question": "ollama",
+                "image.layout": "ollama",
+            }
+        ),
+    )
     normalizer = DefaultResultNormalizer()
     image_service = ImageAnalysisService(router, normalizer, {"ollama": adapter})
 
@@ -124,13 +131,49 @@ def build_default_server() -> UvieMCPServer:
     from uvie.intelligence.ocr.tesseract_adapter import TesseractOCRAdapter
 
     color_service = ColorAnalysisService(PillowColorAnalyzer())
-    document_service = DocumentAnalysisService(TesseractOCRAdapter())
+    # Phase 16.3: quality-gated preprocessing. It is a no-op on images whose
+    # measured quality is already readable and falls back to the untouched
+    # source on failure, so the default OCR contract is unchanged.
+    document_service = DocumentAnalysisService(TesseractOCRAdapter(preprocess="adaptive"))
 
+    from uvie.application.video_analysis_service import VideoAnalysisService
+    from uvie.intelligence.video import OpenCVVideoProcessor
+
+    video_service = VideoAnalysisService(OpenCVVideoProcessor())
+
+    allowed_roots = list(config.security.allowed_input_roots) or []
+    # Merge explicitly registered project roots (Phase 14 state file).
+    try:
+        import json as _json
+        from pathlib import Path as _Path
+
+        state_file = _Path.home() / ".uvie" / "project_roots.json"
+        if state_file.exists():
+            data = _json.loads(state_file.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                for r in data:
+                    if r not in allowed_roots:
+                        allowed_roots.append(str(r))
+    except Exception:  # noqa: BLE001, S110
+        pass
+    if not allowed_roots:
+        import os
+
+        from uvie.application.config_loader import parse_roots
+
+        env_roots = (
+            os.environ.get("UVIE_ALLOWED_INPUT_ROOTS")
+            or os.environ.get("UVIE_SECURITY__ALLOWED_INPUT_ROOTS")
+            or ""
+        )
+        if env_roots:
+            allowed_roots = parse_roots(env_roots)
     return UvieMCPServer(
         image_service=image_service,
         color_service=color_service,
         document_service=document_service,
-        allowed_roots=["C:/UVIE/workspace"],
+        allowed_roots=allowed_roots,
+        video_service=video_service,
     )
 
 

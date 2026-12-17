@@ -1,0 +1,98 @@
+C:\UVIE\uvie\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Rasterized page 1: C:\UVIE\workspace\phase15.1\page1.png 409232 bytes
+{
+  "pdf_ingestion": {
+    "page_count": 14,
+    "page1_type": "mixed",
+    "page1_text_span_count": 66,
+    "page1_text_preview": "CHENNAI SAHODAYA SCHOOLS COMPLEX \n \n1 \n \n \n \n \n \n \n \n \n \n \n \n \n \nCOMMON EXAMINATION \nClass-12 \n(ACCOUNTANCY -055) \nSet -3 \nRoll No. : \n \n \n \n \n \n \n \n \nMaximum Marks:80 \nDate: 13/12/2025 \n \n \n \n \n \n \n "
+  },
+  "image_quality": {
+    "dimensions": {
+      "width": 1530,
+      "height": 2520
+    },
+    "blur": 4449.23,
+    "brightness": 243.03,
+    "contrast": 49.26,
+    "recommendations": [
+      "Image is very bright; may be overexposed."
+    ]
+  },
+  "layout": {
+    "region_count": 88,
+    "content_bbox": [
+      56,
+      75,
+      1386,
+      2442
+    ],
+    "margins_px": {
+      "left": 56,
+      "right": 144,
+      "top": 75,
+      "bottom": 78
+    },
+    "connected_components": 2476,
+    "horizontal_lines": 14,
+    "vertical_lines": 4,
+    "column_candidates": 13,
+    "table_grid_candidate": true,
+    "skew": -2.99
+  },
+  "ocr": {
+    "engine": "tesseract",
+    "engine_version": "5.4.0.20240606",
+    "span_count": 478,
+    "uncertain_count": 32,
+    "text_preview": "CHENNAI\nSAHODAYA\nSCHOOLS\nCOMPLEX\n(General\nInstructions)\nfo\n\u201c\nPlease\ncheck\nthat\nthis\nquestion\npaper\ncontains\n___13__\nprinted\npages.\nfo\n\u201c\nPlease\ncheck\nthat\nthis\nquestion\npaper\ncontains\n__34__\nquestions.\nfo\n\u201c\nPlease\nwrite\ndown\nthe\nserial\nnumber\nof\nthe\nquestion\nbefore\nattempting\nit.\nfo\n\u201c\nReading\ntime\nof",
+    "coordinate_space": "pixel",
+    "provenance": {
+      "engine": "tesseract",
+      "engine_version": "5.4.0.20240606",
+      "language": "eng",
+      "preprocessing": [],
+      "coordinate_space": "pixel"
+    }
+  },
+  "tiling": {
+    "tile_count": 8,
+    "first_tile": {
+      "tile_id": 0,
+      "origin_x": 0,
+      "origin_y": 0,
+      "width": 768,
+      "height": 768
+    }
+  },
+  "image_comparison": {
+    "dimensions_match": true,
+    "pixel_difference": 0.0,
+    "ssim": 1.0
+  },
+  "job_queue": {
+    "status": "completed",
+    "completed": [
+      0,
+      1,
+      2
+    ],
+    "failed": []
+  },
+  "cache": {
+    "hit": true
+  },
+  "document_audit": {
+    "overall": "review",
+    "text_missing": 86,
+    "text_extra": 38,
+    "source_tables": 12,
+    "docx_tables": 12,
+    "old_name_count": 0,
+    "new_name_count": 14,
+    "header_empty": true
+  }
+}
+
+Saved: C:\UVIE\workspace\phase15.1\realworld_results.json

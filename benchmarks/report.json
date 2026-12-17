@@ -1,0 +1,169 @@
+{
+  "suite_name": "uvie-benchmark",
+  "run_id": "e2df0757-e083-4e94-9192-b6115b7e69a2",
+  "started_utc": "2026-12-11T14:56:08.877242+00:00",
+  "completed_utc": "2026-12-11T14:56:08.954616+00:00",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "memory_gb": 7.7
+  },
+  "python_version": "3.12.10",
+  "pass_rate": 1.0,
+  "total_cases": 8,
+  "passed_cases": 8,
+  "total_latency_ms": 17.6,
+  "results": [
+    {
+      "case_id": "bench-layout-clean",
+      "name": "Clean digital page layout",
+      "category": "layout",
+      "passed": true,
+      "metrics": {
+        "pass": true,
+        "iou_threshold": 0.5,
+        "per_box": [
+          {
+            "expected": [
+              20,
+              20,
+              80,
+              80
+            ],
+            "matched": [
+              20,
+              20,
+              81,
+              81
+            ],
+            "iou": 0.9675,
+            "pass": true
+          },
+          {
+            "expected": [
+              120,
+              120,
+              180,
+              180
+            ],
+            "matched": [
+              120,
+              120,
+              181,
+              181
+            ],
+            "iou": 0.9675,
+            "pass": true
+          }
+        ],
+        "mean_iou": 0.9675
+      },
+      "latency_ms": 0.03,
+      "requires_model": false,
+      "error": null,
+      "timestamp_utc": "2026-12-11T14:56:08.936140+00:00"
+    },
+    {
+      "case_id": "bench-pixel-blank",
+      "name": "Blank page pixel count",
+      "category": "pixel",
+      "passed": true,
+      "metrics": {
+        "pass": true,
+        "actual": 0,
+        "expected": 0
+      },
+      "latency_ms": 0.0,
+      "requires_model": false,
+      "error": null,
+      "timestamp_utc": "2026-12-11T14:56:08.936140+00:00"
+    },
+    {
+      "case_id": "bench-tiling-large",
+      "name": "Large image tiling",
+      "category": "performance",
+      "passed": true,
+      "metrics": {
+        "pass": true,
+        "tile_count": 8
+      },
+      "latency_ms": 0.0,
+      "requires_model": false,
+      "error": null,
+      "timestamp_utc": "2026-12-11T14:56:08.936140+00:00"
+    },
+    {
+      "case_id": "bench-quality-noisy",
+      "name": "Noisy image quality",
+      "category": "quality",
+      "passed": true,
+      "metrics": {
+        "pass": true,
+        "contrast": 49.32
+      },
+      "latency_ms": 6.01,
+      "requires_model": false,
+      "error": null,
+      "timestamp_utc": "2026-12-11T14:56:08.942327+00:00"
+    },
+    {
+      "case_id": "bench-compare-identical",
+      "name": "Identical image comparison",
+      "category": "pixel",
+      "passed": true,
+      "metrics": {
+        "pass": true,
+        "actual_ratio": 1.0,
+        "expected_ratio": 1.0,
+        "error": 0.0,
+        "tolerance": 0.01
+      },
+      "latency_ms": 0.01,
+      "requires_model": false,
+      "error": null,
+      "timestamp_utc": "2026-12-11T14:56:08.942327+00:00"
+    },
+    {
+      "case_id": "bench-pdf-digital",
+      "name": "Digital PDF ingestion",
+      "category": "pdf",
+      "passed": true,
+      "metrics": {
+        "pass": true,
+        "page_count": 1
+      },
+      "latency_ms": 6.46,
+      "requires_model": false,
+      "error": null,
+      "timestamp_utc": "2026-12-11T14:56:08.949500+00:00"
+    },
+    {
+      "case_id": "bench-cache-hit",
+      "name": "Cache hit",
+      "category": "cache",
+      "passed": true,
+      "metrics": {
+        "pass": true,
+        "cache_hit": true
+      },
+      "latency_ms": 1.39,
+      "requires_model": false,
+      "error": null,
+      "timestamp_utc": "2026-12-11T14:56:08.950497+00:00"
+    },
+    {
+      "case_id": "bench-job-create",
+      "name": "Job creation",
+      "category": "job",
+      "passed": true,
+      "metrics": {
+        "pass": true,
+        "completed": 3
+      },
+      "latency_ms": 3.7,
+      "requires_model": false,
+      "error": null,
+      "timestamp_utc": "2026-12-11T14:56:08.954616+00:00"
+    }
+  ]
+}

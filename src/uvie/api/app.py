@@ -74,6 +74,7 @@ def create_app(
         color_service=color_service,
         document_service=document_service,
         allowed_roots=roots,
+        video_service=video_service,
     )
 
     return app

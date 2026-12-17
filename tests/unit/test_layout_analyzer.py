@@ -109,3 +109,40 @@ def test_analyze_layout_missing_storage_ref_raises() -> None:
     except ValueError:
         return
     raise AssertionError("Expected ValueError for asset without storage reference")
+
+
+def test_analyze_layout_geometry_metrics(tmp_path) -> None:
+    path = tmp_path / "geom.png"
+    _write_rectangles(path, (100, 100), [(10, 10, 30, 30, (255, 0, 0))])
+
+    asset = MediaAsset(source_name="geom.png", mime_type="image/png", storage_ref=str(path))
+    result = OpenCVLayoutAnalyzer().analyze(asset)
+
+    assert "content_bbox" in result
+    assert result["content_bbox"] == [10, 10, 41, 41]
+    assert result["margins_px"]["left"] == 10
+    assert result["margins_px"]["top"] == 10
+    assert "blank_area_ratio" in result
+    assert 0.0 <= result["blank_area_ratio"] <= 1.0
+    assert "connected_components" in result
+    assert result["connected_components"] >= 1
+    assert "horizontal_line_count" in result
+    assert "vertical_line_count" in result
+    assert "column_candidates" in result
+    assert "overlap_area_px" in result
+    assert "skew_angle_degrees" in result
+    assert "table_grid_candidate" in result
+    assert "graphic_region_count" in result
+
+
+def test_analyze_layout_empty_image(tmp_path) -> None:
+    path = tmp_path / "empty.png"
+    img = np.zeros((50, 50, 3), dtype=np.uint8)
+    cv2.imwrite(str(path), img)
+
+    asset = MediaAsset(source_name="empty.png", mime_type="image/png", storage_ref=str(path))
+    result = OpenCVLayoutAnalyzer().analyze(asset)
+
+    assert result["content_bbox"] is None
+    assert result["region_count"] == 0
+    assert result["connected_components"] == 0

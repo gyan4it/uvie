@@ -1,0 +1,15 @@
+[
+  {
+    "asset": "V01_simple_photo",
+    "path": "C:\\UVIE\\workspace\\a3d_cres_accepted_front.png",
+    "repetition": 1,
+    "elapsed": 161.94,
+    "status": "completed",
+    "summary_len": 441,
+    "findings": 0,
+    "evidence": 0,
+    "claims": 1,
+    "fusion_conflicts": 0,
+    "model": "{'adapter': 'ollama', 'model_id': 'qwen2.5vl:3b', 'runtime': 'ollama'}"
+  }
+]

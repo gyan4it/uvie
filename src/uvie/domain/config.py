@@ -23,6 +23,12 @@ class SecurityConfig(BaseModel):
     max_image_bytes: int = Field(20_000_000, gt=0)
     max_video_bytes: int = Field(200_000_000, gt=0)
     max_pixels: int = Field(40_000_000, gt=0)
+    # Phase 1 additions
+    dynamic_project_access: bool = Field(False)
+    staging_enabled: bool = Field(True)
+    staging_root: str = Field("C:/UVIE/workspace/.staging")
+    staging_cleanup: bool = Field(True)
+    max_file_size_mb: int = Field(500, gt=0)
 
 
 class ProcessingConfig(BaseModel):
@@ -31,12 +37,20 @@ class ProcessingConfig(BaseModel):
     max_video_frames: int = Field(48, gt=0)
     video_sampling_fps: int = Field(1, gt=0)
     temp_retention_minutes: int = Field(30, gt=0)
+    # Phase 1 additions
+    max_cv_workers: int = Field(2, gt=0)
+    max_ocr_workers: int = Field(1, gt=0)
+    max_vlm_workers: int = Field(1, gt=0)
+    queue_enabled: bool = Field(True)
+    resumable: bool = Field(True)
+    cache_enabled: bool = Field(True)
 
 
 class OllamaConfig(BaseModel):
     base_url: str = Field("http://127.0.0.1:11434")
     model_id: str = Field("CONFIGURE_AFTER_BENCHMARK")
     timeout_seconds: int = Field(180, gt=0)
+    retries: int = Field(1, ge=0)
 
 
 class ModelsConfig(BaseModel):
@@ -44,11 +58,32 @@ class ModelsConfig(BaseModel):
     ollama: OllamaConfig = OllamaConfig()
 
 
+class VisionConfig(BaseModel):
+    default_max_dimension: int = Field(1024, gt=0)
+    global_analysis_dimension: int = Field(512, gt=0)
+    tile_size: int = Field(768, gt=0)
+    tile_overlap: int = Field(96, ge=0)
+    max_tiles_per_page: int = Field(8, gt=0)
+
+
+class OcrConfig(BaseModel):
+    enabled: bool = Field(False)
+    provider: str = Field("tesseract")
+
+
+class PdfConfig(BaseModel):
+    enabled: bool = Field(False)
+    raster_dpi: int = Field(150, gt=0)
+
+
 class UvieConfig(BaseModel):
     service: ServiceConfig = ServiceConfig()
     security: SecurityConfig = SecurityConfig()
     processing: ProcessingConfig = ProcessingConfig()
     models: ModelsConfig = ModelsConfig()
+    vision: VisionConfig = VisionConfig()
+    ocr: OcrConfig = OcrConfig()
+    pdf: PdfConfig = PdfConfig()
 
     model_config = {
         "json_schema_extra": {

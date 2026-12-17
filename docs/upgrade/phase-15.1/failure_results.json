@@ -1,0 +1,33 @@
+[
+  {
+    "test": "invalid_path",
+    "status": "error",
+    "type": "PathSecurityError",
+    "message": "Path is outside the configured allowed input roots."
+  },
+  {
+    "test": "missing_file",
+    "status": "error",
+    "type": "FileNotFoundError",
+    "message": "PDF not found: C:/nope/missing.pdf"
+  },
+  {
+    "test": "invalid_model_json",
+    "status": "error",
+    "type": "ModelOutputValidationError",
+    "message": "Model output invalid: output must be a JSON object"
+  },
+  {
+    "test": "empty_ocr_result",
+    "status": "N/A",
+    "note": "covered by tesseract adapter tests"
+  },
+  {
+    "test": "cache_corruption",
+    "status": "no_error (unexpected)"
+  },
+  {
+    "test": "interrupted_job",
+    "status": "no_error (unexpected)"
+  }
+]

@@ -48,5 +48,18 @@ def test_error_registry_has_expected_codes() -> None:
         "PROCESSING_FAILED",
         "RATE_LIMITED",
         "INTERNAL_ERROR",
+        "INPUT_NOT_FOUND",
+        "INVALID_INPUT",
+        "UNSUPPORTED_FORMAT",
+        "FILE_TOO_LARGE",
+        "IMAGE_DECODE_FAILED",
+        "PDF_PARSE_FAILED",
+        "OCR_FAILED",
+        "CV_FAILED",
+        "MODEL_UNAVAILABLE",
+        "MODEL_OUTPUT_INVALID",
+        "QUOTA_OR_RATE_LIMIT",
+        "RESOURCE_LIMIT",
+        "CANCELLED",
     }
     assert set(ERROR_REGISTRY.keys()) == expected

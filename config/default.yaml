@@ -10,6 +10,11 @@ security:
   max_image_bytes: 20000000
   max_video_bytes: 200000000
   max_pixels: 40000000
+  dynamic_project_access: false
+  staging_enabled: true
+  staging_root: "C:/UVIE/workspace/.staging"
+  staging_cleanup: true
+  max_file_size_mb: 500
 
 processing:
   max_concurrent_vlm_requests: 1
@@ -17,6 +22,12 @@ processing:
   max_video_frames: 48
   video_sampling_fps: 1
   temp_retention_minutes: 30
+  max_cv_workers: 2
+  max_ocr_workers: 1
+  max_vlm_workers: 1
+  queue_enabled: true
+  resumable: true
+  cache_enabled: true
 
 models:
   default_vision_adapter: "ollama"
@@ -24,3 +35,19 @@ models:
     base_url: "http://127.0.0.1:11434"
     model_id: "CONFIGURE_AFTER_BENCHMARK"
     timeout_seconds: 180
+    retries: 1
+
+vision:
+  default_max_dimension: 1024
+  global_analysis_dimension: 512
+  tile_size: 768
+  tile_overlap: 96
+  max_tiles_per_page: 8
+
+ocr:
+  enabled: false
+  provider: "tesseract"
+
+pdf:
+  enabled: false
+  raster_dpi: 150

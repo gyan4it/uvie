@@ -1,0 +1,13 @@
+[
+  {
+    "asset": "simple",
+    "path": "C:\\UVIE\\workspace\\smoketest\\test.png",
+    "elapsed": 79.63,
+    "status": "completed",
+    "summary_len": 32,
+    "findings": 0,
+    "evidence": 0,
+    "claims": 1,
+    "model": "{'adapter': 'ollama', 'model_id': 'qwen2.5vl:3b', 'runtime': 'ollama'}"
+  }
+]

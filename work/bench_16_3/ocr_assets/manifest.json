@@ -1,0 +1,110 @@
+[
+  {
+    "file": "set3_p1_clean.png",
+    "page": 1,
+    "variant": "clean",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p1_dark.png",
+    "page": 1,
+    "variant": "dark",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p1_lowcontrast.png",
+    "page": 1,
+    "variant": "lowcontrast",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p1_skew.png",
+    "page": 1,
+    "variant": "skew",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p1_noise.png",
+    "page": 1,
+    "variant": "noise",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p1_blur.png",
+    "page": 1,
+    "variant": "blur",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p4_clean.png",
+    "page": 4,
+    "variant": "clean",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p4_dark.png",
+    "page": 4,
+    "variant": "dark",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p4_lowcontrast.png",
+    "page": 4,
+    "variant": "lowcontrast",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p4_skew.png",
+    "page": 4,
+    "variant": "skew",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p4_noise.png",
+    "page": 4,
+    "variant": "noise",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  },
+  {
+    "file": "set3_p4_blur.png",
+    "page": 4,
+    "variant": "blur",
+    "width": 1275,
+    "height": 2100,
+    "derived": true,
+    "note": "rasterized from a real SET-3 page, then degraded in memory"
+  }
+]

@@ -87,3 +87,14 @@ class ErrorResponse(BaseModel):
     request_id: UUID
     status: str = "error"
     error: ErrorDetail
+
+
+class ModelOutput(BaseModel):
+    """Structured output expected from a VLM adapter (Phase 7)."""
+
+    summary: str = ""
+    findings: list[str] = Field(default_factory=list)
+    measurements: dict[str, Any] = Field(default_factory=dict)
+    limitations: list[str] = Field(default_factory=list)
+
+    model_config = {"extra": "ignore"}

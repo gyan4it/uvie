@@ -36,3 +36,12 @@ class CoordinateSpace(StrEnum):
     PIXEL = "pixel"
     NORMALISED = "normalised"
     CROP_RELATIVE = "crop_relative"
+
+
+class EvidenceStatus(StrEnum):
+    MEASURED = "measured"
+    OCR_DETECTED = "ocr_detected"
+    MODEL_INFERRED = "model_inferred"
+    CROSS_VALIDATED = "cross_validated"
+    UNVERIFIED = "unverified"
+    CONTRADICTED = "contradicted"

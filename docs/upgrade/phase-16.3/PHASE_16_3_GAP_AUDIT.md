@@ -1,0 +1,132 @@
+# Phase 16.3 — Gap Audit and Implementation Matrix
+
+Status legend: `RESOLVED` (already complete, no work), `IMPLEMENT` (code change in this phase),
+`VALIDATE` (behaviour exists, needs evidence), `DEFERRED` (explicitly out of scope),
+`BLOCKED` (no asset/environment to prove it).
+
+Baseline captured before any Phase 16.3 edit (2026-12-02, `C:\UVIE\uvie`, Python 3.12.10):
+
+| Gate | Command | Baseline result |
+|---|---|---|
+| Ruff lint | `python -m ruff check src tests` | `All checks passed!` |
+| Ruff format | `python -m ruff format --check src tests` | `119 files already formatted` |
+| Mypy | `python -m mypy src` | `Success: no issues found in 68 source files` |
+| Pytest | `python -m pytest -q` | `255 passed, 3 warnings in 13.56s` |
+
+Note: `ruff check .` over the repository root reports 100 pre-existing findings in scratch
+scripts (`test_*.py`, `work/`, `benchmarks/`, `docs/upgrade/phase-15.1/*.py`). Those files are
+not part of the package (`[tool.ruff] src = ["src"]`, `[tool.pytest.ini_options] testpaths = ["tests"]`),
+so the gates are scoped to `src tests`, matching the Phase 16.2 evidence. This scope is recorded
+rather than silently changed.
+
+## Gap-to-implementation matrix
+
+| # | Phase 16.2 gap | Classification | Phase 16.3 workstream | Notes |
+|---|---|---|---|---|
+| G-01 | Tiling is planned, not executed (`max_tiles` bounds a plan, no inference) | **IMPLEMENT** | A | New tile-inference runner reusing `TilingEngine` and the single existing VLM worker |
+| G-02 | JobQueue / CacheManager not wired into the PDF flow | **DEFERRED** | — | Spec §13 forbids JobQueue/CacheManager integration in this phase |
+| G-03 | OCR preprocessing is not adaptive | **IMPLEMENT** | B | Quality-driven decision engine; measured before/after comparison |
+| G-04 | Document audit text-granularity mismatch | **IMPLEMENT** | C | Page/structural context, table cells, headers/footers, changed-content reporting |
+| G-05 | `uvie_analyze_video` returns `MODEL_NOT_CONFIGURED` | **DEFERRED** | — | Spec §13 forbids video perception |
+| G-06 | No genuine scanner asset | **BLOCKED** (environmental) | E | Must be recorded as a validation dependency, never simulated as real |
+| G-07 | Document deadline cannot interrupt an in-flight VLM call | **IMPLEMENT** (visibility) + **RESOLVED** (investigation) | D | `httpx` request has no safe mid-flight cancel surface exposed by the adapter; make overrun explicit and documented |
+| G-08 | Logo pages classify as `mixed` | **RESOLVED** (accepted) | — | Unchanged by design; retained as accepted limitation |
+| G-09 | Complexity score cannot rank identical rasters | **RESOLVED** (accepted) | — | Deterministic tie-break by page order retained |
+| G-10 | No concurrency / multi-client testing | **DEFERRED** | — | Sequential design is a mandatory resource constraint (§9) |
+| G-11 | Documents larger than 25 pages untested | **VALIDATE** | E | Extend with a >25-page derived document where practical |
+
+## Workstream-specific gap matrix
+
+### A — Actual VLM tile inference
+
+| Requirement (spec §4) | Status before | Plan |
+|---|---|---|
+| Reuse existing adaptive tiling | Present (`TilingEngine`) | Reuse unchanged |
+| Enforce configured max tile count | Partially (plan cap only) | Cap executed tiles with same parameter |
+| Preserve original dimensions | Yes | Carry `source_dimensions` in result |
+| Preserve tile source coordinates/offsets | Plan only | Emit mapped boxes and tile ordinals |
+| Send tiles sequentially to existing local VLM | Not done | Sequential loop over the single `ImageAnalysisService` worker |
+| Retain only aggregation data | N/A | Per-tile: summary, mapped regions, status, timing |
+| Map tile regions to original coordinates | Mapping helper exists, unused | `TilingEngine.map_box` applied to every region |
+| Handle overlap between adjacent tiles | Not done | Overlap-aware plan already used; dedup below |
+| Detect/suppress duplicate regions | Not done | IoU-based suppression within overlap band |
+| Preserve tile and source provenance | Not done | `source: vlm_tile`, `tile_id`, `tile_box`, `method` |
+| Record successful/failed/skipped tiles | Not done | `tiles[]` with explicit status |
+| Partial results on tile failure | Not done | Continue after failure; keep successful tiles |
+| One VLM worker, no second framework | Yes | Same `ImageAnalysisService` instance |
+
+### B — Adaptive OCR preprocessing
+
+| Requirement (spec §5) | Status before | Plan |
+|---|---|---|
+| Use measured quality to decide | Not done | `ImageQualityAnalyzer` metrics drive the decision |
+| Do not apply every operation blindly | Not done | Operation list chosen per measured signal |
+| Preserve original as source of truth | Partially (`basic` mode) | Original file never modified; transform is in-memory |
+| Record applied transformations | Only for `basic` | Explicit `applied` / `skipped` decision record |
+| Preserve coordinate mapping | Not recorded | Identity scale record + explicit note for resize |
+| Compare OCR results when practical | Not done | Optional baseline vs preprocessed comparison, measured |
+| Avoid degrading readable text | Not done | Preprocessing skipped when quality signals are already good |
+| Safe fallback to original | Implicit | Explicit fallback flag when preprocessing raises |
+| No unmeasured claims | — | Report measurable counts only |
+
+### C — Document recreation audit alignment
+
+| Requirement (spec §6) | Status before | Plan |
+|---|---|---|
+| Preserve page and structural context | Lost (flat line list) | Page-tagged source items with structural kind |
+| Handle table-cell text without loss | Included but unlabelled | Separate `table_cell` kind, retained in comparison |
+| Avoid granularity-only false mismatches | Fails by design | Normalize + compare at both span and page-text level |
+| Preserve meaningful differences | Yes | Keep missing/extra, add `changed` |
+| Report missing / additional / changed separately | Missing + extra only | Add `changed` list |
+| Retain existing output fields | Yes | Keep `source_line_count`, `missing_count`, `extra_count`, samples, status |
+| Tests with paragraphs/tables/headers/footers | Partial | New dedicated test module |
+
+### D — Timeout and cancellation reliability
+
+| Requirement (spec §7) | Status before | Plan |
+|---|---|---|
+| Investigate actual client lifecycle | Not done | Read `OllamaAdapter`: `httpx.Client`, blocking `post`, `httpx.Timeout` per request |
+| Safe cancellation supported? | Unknown | No hook exposed; `httpx` timeout aborts the request at the socket level |
+| Implement cancellation if supported | — | Not implemented (would require a cancellable worker) |
+| Record cancellation separately | No | `cancelled` counter kept at 0, documented as unsupported |
+| Preserve completed page results | Yes | Existing behaviour retained |
+| Make deadline overruns visible | Partially (`timed_out`) | Add measured overrun in ms and per-page reason |
+| No simulated cancellation | — | Explicitly not simulated |
+
+### E — Validation expansion
+
+| Case | Status before | Plan |
+|---|---|---|
+| Digital PDFs | Done (25 pages) | Re-run, extend to >25 pages derived doc |
+| Mixed PDFs | Done (14 pages) | Re-run |
+| Derived scanned PDFs | Done | Re-run + tiled variant |
+| High-resolution images | Not done | Add ≥ 2000 px asset, tile inference |
+| Complex pages with tables/diagrams | Partially | Real SET-3 pages |
+| Tiled visual analysis | **Not done** | New measurement |
+| Partial tile failure | **Not done** | Injected failure test + integration |
+| OCR preprocessing | **Not done** | Before/after measured comparison |
+| Document audit with tables | Partial | Real SET-1/SET-3 pair + synthetic fixture |
+| VLM timeout / unavailable model | Partial | Fake-adapter tests (no real model required) |
+| Temporary-file cleanup | Done (counts) | Extend to tile crops |
+| Page ordering / partial failures | Done | Re-verify with new fields |
+| >25 pages | **Not done** | Derived 30-page document |
+| Genuine scanner | **BLOCKED** | Record as dependency, do not simulate as real |
+
+## Affected files (planned, smallest safe change)
+
+| File | Change |
+|---|---|
+| `src/uvie/application/tile_inference.py` | **New** — sequential tile runner, coordinate mapping, overlap dedup, provenance |
+| `src/uvie/intelligence/ocr/preprocessing.py` | **New** — quality-driven preprocessing decision + apply |
+| `src/uvie/intelligence/ocr/tesseract_adapter.py` | Add `adaptive` preprocessing mode; record applied ops and fallback |
+| `src/uvie/application/document_recreation_audit.py` | Page/structural-aware text comparison; `changed` reporting; keep legacy fields |
+| `src/uvie/adapters/mcp/tools.py` | Wire tile inference into image + PDF paths; deadline overrun visibility; schema additions (optional only) |
+| `tests/unit/test_tile_inference.py` | **New** |
+| `tests/unit/test_ocr_preprocessing.py` | **New** |
+| `tests/unit/test_document_audit_granularity.py` | **New** |
+| `tests/unit/test_mcp_analyze_pdf.py` | Extend for tile inference, overrun, cleanup |
+| `tests/unit/test_mcp_tools.py` | Backward-compat assertions for new optional args |
+
+Backward-compatibility constraints honoured: no tool removed or renamed; no new **required**
+argument; `uvie_analyze_image` keeps `vlm_policy="always"` and its legacy result keys; the
+perception schema stays `2.0`; `uvie_perceive` and `uvie_analyze_pdf` keep their existing fields.

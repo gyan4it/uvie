@@ -1,0 +1,32 @@
+[
+  {
+    "asset": "page_03",
+    "path": "C:\\UVIE\\workspace\\book_audit\\pages_fixed\\page_03.png",
+    "elapsed": 124.72,
+    "status": "completed",
+    "summary_len": 1908,
+    "findings": 0,
+    "evidence": 0,
+    "model": "{'adapter': 'ollama', 'model_id': 'qwen2.5vl:3b', 'runtime': 'ollama'}"
+  },
+  {
+    "asset": "page_08",
+    "path": "C:\\UVIE\\workspace\\book_audit\\pages_fixed\\page_08.png",
+    "elapsed": 184.66,
+    "status": "completed",
+    "summary_len": 0,
+    "findings": 0,
+    "evidence": 0,
+    "model": "None"
+  },
+  {
+    "asset": "page_15",
+    "path": "C:\\UVIE\\workspace\\book_audit\\pages_fixed\\page_15.png",
+    "elapsed": 187.95,
+    "status": "completed",
+    "summary_len": 0,
+    "findings": 0,
+    "evidence": 0,
+    "model": "None"
+  }
+]

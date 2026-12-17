@@ -144,3 +144,41 @@ def test_health_check_reports_availability(monkeypatch: pytest.MonkeyPatch) -> N
     health = adapter.health_check()
     assert health["status"] == "healthy"
     assert health["engine"] == "tesseract"
+
+
+def test_extract_includes_provenance_and_coordinate_space(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "doc.png"
+    path.write_bytes(b"data")
+
+    fake = _FakePytesseract(
+        {
+            "text": ["Hello"],
+            "conf": ["95.0"],
+            "left": [10],
+            "top": [20],
+            "width": [50],
+            "height": [20],
+            "block_num": [1],
+            "par_num": [1],
+            "line_num": [1],
+            "word_num": [1],
+        }
+    )
+    adapter = _make_adapter(monkeypatch, fake)
+
+    asset = MediaAsset(source_name="doc.png", mime_type="image/png", storage_ref=str(path))
+    result = adapter.extract(asset)
+
+    assert result["coordinate_space"] == "pixel"
+    assert result["engine_version"] is None  # fake has no version method
+    assert result["preprocessing"] == []
+    assert "provenance" in result
+    assert result["provenance"]["engine"] == "tesseract"
+    assert result["provenance"]["coordinate_space"] == "pixel"
+    assert "lines" in result
+    assert len(result["lines"]) == 1
+    assert result["spans"][0]["status"] == "ocr_detected"
+    assert result["spans"][0]["coordinate_space"] == "pixel"
+    assert result["spans"][0]["confidence_basis"] == "tesseract"

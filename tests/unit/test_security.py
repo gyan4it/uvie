@@ -84,3 +84,43 @@ def test_resolve_nonexistent_path_does_not_crash(tmp_path: Path) -> None:
     # resolve(strict=False) should not crash; root check still applies.
     resolved = resolve_allowed_path(str(missing), [str(allowed)])
     assert resolved == missing.resolve()
+
+
+def test_resolve_empty_path_rejected(tmp_path: Path) -> None:
+    allowed = tmp_path / "allowed"
+    allowed.mkdir()
+
+    with pytest.raises(PathSecurityError) as exc_info:
+        resolve_allowed_path("", [str(allowed)])
+    assert exc_info.value.code == "PATH_NOT_ALLOWED"
+
+
+def test_resolve_path_outside_root_rejected(tmp_path: Path) -> None:
+    allowed = tmp_path / "allowed"
+    allowed.mkdir()
+    outside = tmp_path / "outside" / "secret.png"
+    outside.parent.mkdir()
+    outside.write_bytes(b"\x89PNG\r\n\x1a\n")
+
+    with pytest.raises(PathSecurityError) as exc_info:
+        resolve_allowed_path(str(outside), [str(allowed)])
+    assert exc_info.value.code == "PATH_NOT_ALLOWED"
+
+
+def test_resolve_relative_path_within_root(tmp_path: Path) -> None:
+    allowed = tmp_path / "allowed"
+    allowed.mkdir()
+    target = allowed / "sub" / "image.png"
+    target.parent.mkdir()
+    target.write_bytes(b"\x89PNG\r\n\x1a\n")
+
+    # Relative path resolved against cwd; must still be within allowed root.
+    import os
+
+    orig_cwd = os.getcwd()
+    os.chdir(str(allowed))
+    try:
+        resolved = resolve_allowed_path("sub/image.png", [str(allowed)])
+        assert resolved == target.resolve()
+    finally:
+        os.chdir(orig_cwd)

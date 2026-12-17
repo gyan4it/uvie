@@ -1,0 +1,20 @@
+[
+  {
+    "experiment": "P-01_baseline",
+    "prompt": "Analyze this image and identify all visible text, tables, figures, and layout issues. List any discrepancies or quality problems.",
+    "prompt_hash": "4b7f00b54697",
+    "elapsed_seconds": 50.24,
+    "response_length": 1953,
+    "response_text": "The image contains the following text:\n\n```\nघर बनाने की सही राह\n\nCitizen's Practical Guide to the Bihar Building Byelaws, 2026\nBook 1 — English Edition\n\nAn independent educational publication\n\nThis independent educational publication is not issued, endorsed or certified by the Government of Bihar or any\nmunicipal/Planning Authority. It is not legal, architectural, engineering or fire-safety advice. Readers must consult\nthe current Official Gazette, applicable notified plans, competent authority and qualified professionals for project-\nspecific decisions.\n\nControlling source: Bihar Building Byelaws, 2026 — Official Gazette No. 1417, 12 Nov 2026 (SRC -001).\n```\n\n**Analysis:**\n\n1. **Text Content:**\n   - The text is in English and Hindi.\n   - It provides information about a guide titled \"Citizen's Practical Guide to the Bihar Building Byelaws, 2026.\"\n   - The guide is in English and is described as an \"independent educational publication.\"\n   - It mentions that the guide is not endorsed or certified by the Government of Bihar or any municipal/Planning Authority.\n   - It advises readers to consult the current Official Gazette, applicable notified plans, competent authority, and qualified professionals for project-specific decisions.\n\n2. **Layout:**\n   - The text is formatted in a single-column layout.\n   - The text is justified, meaning each line is aligned to the center.\n   - There are no tables, figures, or images present in the image.\n   - The text is clear and legible, with no visible distortions or blurriness.\n\n3. **Discrepancies or Quality Problems:**\n   - There are no apparent discrepancies or quality problems in the text content or layout.\n   - The text is presented in a straightforward and readable manner.\n\nOverall, the image contains a clear and informative document about a guide related to building regulations in Bihar, 2026, presented in both English and Hindi. The layout is simple and the text is well-organized.",
+    "status": "completed"
+  },
+  {
+    "experiment": "P-02_concise",
+    "prompt": "List only the visible text in this image. Do not describe layout, colors, or quality. Output one item per line.",
+    "prompt_hash": "989740df207f",
+    "elapsed_seconds": 15.62,
+    "response_length": 618,
+    "response_text": "ghar banane ki sahi raah\nCitizen's Practical Guide to the Bihar Building Byelaws, 2026\nBook 1 — English Edition\nAn independent educational publication\nThis independent educational publication is not issued, endorsed or certified by the Government of Bihar or any municipal/Planning Authority. It is not legal, architectural, engineering or fire-safety advice. Readers must consult the current Official Gazette, applicable notified plans, competent authority and qualified professionals for project-specific decisions.\nControlling source: Bihar Building Byelaws, 2026 — Official Gazette No. 1417, 12 Nov 2026 (SRC-001).",
+    "status": "completed"
+  }
+]

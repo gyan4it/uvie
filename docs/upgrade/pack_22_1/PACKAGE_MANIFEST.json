@@ -1,0 +1,26 @@
+{
+  "package": "UVIE 2.2.1 Semantic Vision Capability Recovery",
+  "version": "1.0",
+  "purpose": "Autonomous evidence-led validation of the existing local VLM pipeline",
+  "model_constraint": "Current qwen2.5vl:3b via Ollama only; no model download or replacement",
+  "document_count": 17,
+  "documents": [
+    "AGENTS.md",
+    "CLAIM_VALIDATION_SPEC.md",
+    "DECISION_LOG.md",
+    "EVIDENCE_FUSION_TEST_PLAN.md",
+    "FINAL_VALIDATION_REPORT_TEMPLATE.md",
+    "GIT_AND_CHANGE_CONTROL.md",
+    "MASTER_EXECUTION_PROMPT.md",
+    "PACKAGE_MANIFEST.json",
+    "PHASE_TRACKER.md",
+    "PROMPT_EXPERIMENT_REGISTER.md",
+    "README_FIRST.md",
+    "RELEASE_ACCEPTANCE.md",
+    "RESOURCE_BENCHMARK_SPEC.md",
+    "RISK_REGISTER.md",
+    "TECHNICAL_AUDIT_SPEC.md",
+    "TEST_MATRIX.md",
+    "VLM_CAPABILITY_BENCHMARK.md"
+  ]
+}

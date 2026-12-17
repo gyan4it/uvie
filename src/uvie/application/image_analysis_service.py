@@ -50,6 +50,37 @@ class ImageAnalysisService:
         if not self._task_router.supports(str(request.task)):
             raise ModelNotConfiguredError(str(request.task))
 
+        if str(request.task) == "image.layout":
+            try:
+                from uvie.application.layout_analysis_service import LayoutAnalysisService
+                from uvie.domain.enums import SourceType
+                from uvie.domain.models import Finding, ModelObservation
+                from uvie.intelligence.cv.layout_analyzer import OpenCVLayoutAnalyzer
+
+                analyzer = OpenCVLayoutAnalyzer()
+                service = LayoutAnalysisService(analyzer)
+                layout_result = service.analyze_layout(asset)
+                findings = [
+                    Finding(
+                        category="layout",
+                        label="layout_analysis",
+                        description="Deterministic layout analysis",
+                        source_type=SourceType.CV,
+                        confidence=1.0,
+                    )
+                ]
+                observation = ModelObservation(
+                    summary=f"Layout analysis: {layout_result.get('region_count', 0)} regions",
+                    findings=findings,
+                    measurements=layout_result,
+                    limitations=[],
+                    model_id="opencv",
+                    runtime="local",
+                )
+                return self._result_normalizer.normalize(request, observation)
+            except Exception:  # noqa: S110 - optional layout path; fall through to adapter
+                pass
+
         adapter_name = self._task_router.route(request)
         adapter = self._adapters.get(adapter_name)
         if adapter is None:

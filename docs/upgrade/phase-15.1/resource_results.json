@@ -1,0 +1,50 @@
+[
+  {
+    "name": "image_quality",
+    "ok": true,
+    "elapsed_ms": 914.17,
+    "rss_before_mb": 72.34,
+    "rss_after_mb": 74.74,
+    "result": "ok"
+  },
+  {
+    "name": "layout",
+    "ok": true,
+    "elapsed_ms": 199.14,
+    "rss_before_mb": 74.74,
+    "rss_after_mb": 75.7,
+    "result": "ok"
+  },
+  {
+    "name": "ocr",
+    "ok": true,
+    "elapsed_ms": 1930.01,
+    "rss_before_mb": 75.7,
+    "rss_after_mb": 76.66,
+    "result": "ok"
+  },
+  {
+    "name": "pdf_ingest",
+    "ok": true,
+    "elapsed_ms": 243.29,
+    "rss_before_mb": 76.66,
+    "rss_after_mb": 80.12,
+    "result": "ok"
+  },
+  {
+    "name": "tiling",
+    "ok": true,
+    "elapsed_ms": 0.04,
+    "rss_before_mb": 80.12,
+    "rss_after_mb": 80.12,
+    "result": "ok"
+  },
+  {
+    "name": "compare",
+    "ok": true,
+    "elapsed_ms": 116.17,
+    "rss_before_mb": 80.12,
+    "rss_after_mb": 79.78,
+    "result": "ok"
+  }
+]

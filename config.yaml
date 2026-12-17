@@ -1,0 +1,27 @@
+service:
+  host: 127.0.0.1
+  port: 8765
+  log_level: INFO
+
+security:
+  allow_remote_urls: false
+  allowed_input_roots:
+    - C:/UVIE/workspace
+    - C:/Users/Gyan4/Desktop/digital literacy hindi visual working handbook
+  max_image_bytes: 20000000
+  max_video_bytes: 200000000
+  max_pixels: 40000000
+
+processing:
+  max_concurrent_vlm_requests: 1
+  max_video_duration_seconds: 300
+  max_video_frames: 48
+  video_sampling_fps: 1
+  temp_retention_minutes: 30
+
+models:
+  default_vision_adapter: ollama
+  ollama:
+    base_url: http://127.0.0.1:11434
+    model_id: qwen2.5vl:3b
+    timeout_seconds: 180

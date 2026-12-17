@@ -1,0 +1,1118 @@
+[
+  {
+    "file": "set3_p1_clean.png",
+    "variant": "clean",
+    "quality": {
+      "blur_laplacian_variance": 5379.43,
+      "brightness_mean": 243.05,
+      "contrast_std": 48.31,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 73.34,
+      "text_readability_proxy": 0.0499
+    },
+    "decision": {
+      "needed": false,
+      "operations": [],
+      "reasons": {
+        "none": "measured quality is readable; original image used unchanged"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        },
+        {
+          "operation": "sharpen",
+          "reason": "measured blur 5379.43 is at or above 120; sharpening a readable page measured slightly negative"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 5379.43,
+        "brightness_mean": 243.05,
+        "contrast_std": 48.31,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 73.34,
+        "text_readability_proxy": 0.0499
+      }
+    },
+    "before": {
+      "span_count": 463,
+      "text_chars": 2603,
+      "mean_confidence": 92.19,
+      "uncertain_count": 21,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1248.6
+    },
+    "after": {
+      "span_count": 463,
+      "text_chars": 2603,
+      "mean_confidence": 92.19,
+      "uncertain_count": 21,
+      "preprocessing": [],
+      "applied": [],
+      "fallback": null,
+      "duration_ms": 2053.6
+    }
+  },
+  {
+    "file": "set3_p1_dark.png",
+    "variant": "dark",
+    "quality": {
+      "blur_laplacian_variance": 948.11,
+      "brightness_mean": 101.96,
+      "contrast_std": 20.33,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 30.79,
+      "text_readability_proxy": 0.0498
+    },
+    "decision": {
+      "needed": false,
+      "operations": [],
+      "reasons": {
+        "none": "measured quality is readable; original image used unchanged"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        },
+        {
+          "operation": "sharpen",
+          "reason": "measured blur 948.11 is at or above 120; sharpening a readable page measured slightly negative"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 948.11,
+        "brightness_mean": 101.96,
+        "contrast_std": 20.33,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 30.79,
+        "text_readability_proxy": 0.0498
+      }
+    },
+    "before": {
+      "span_count": 464,
+      "text_chars": 2603,
+      "mean_confidence": 93.02,
+      "uncertain_count": 17,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1233.9
+    },
+    "after": {
+      "span_count": 464,
+      "text_chars": 2603,
+      "mean_confidence": 93.02,
+      "uncertain_count": 17,
+      "preprocessing": [],
+      "applied": [],
+      "fallback": null,
+      "duration_ms": 2310.8
+    }
+  },
+  {
+    "file": "set3_p1_lowcontrast.png",
+    "variant": "lowcontrast",
+    "quality": {
+      "blur_laplacian_variance": 174.64,
+      "brightness_mean": 169.87,
+      "contrast_std": 8.66,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 13.22,
+      "text_readability_proxy": 0.0492
+    },
+    "decision": {
+      "needed": false,
+      "operations": [],
+      "reasons": {
+        "none": "measured quality is readable; original image used unchanged"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        },
+        {
+          "operation": "sharpen",
+          "reason": "measured blur 174.64 is at or above 120; sharpening a readable page measured slightly negative"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 174.64,
+        "brightness_mean": 169.87,
+        "contrast_std": 8.66,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 13.22,
+        "text_readability_proxy": 0.0492
+      }
+    },
+    "before": {
+      "span_count": 473,
+      "text_chars": 2634,
+      "mean_confidence": 92.06,
+      "uncertain_count": 25,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1281.9
+    },
+    "after": {
+      "span_count": 473,
+      "text_chars": 2634,
+      "mean_confidence": 92.06,
+      "uncertain_count": 25,
+      "preprocessing": [],
+      "applied": [],
+      "fallback": null,
+      "duration_ms": 2370.0
+    }
+  },
+  {
+    "file": "set3_p1_skew.png",
+    "variant": "skew",
+    "quality": {
+      "blur_laplacian_variance": 4045.91,
+      "brightness_mean": 242.71,
+      "contrast_std": 47.39,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 63.61,
+      "text_readability_proxy": 0.0504
+    },
+    "decision": {
+      "needed": false,
+      "operations": [],
+      "reasons": {
+        "none": "measured quality is readable; original image used unchanged"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        },
+        {
+          "operation": "sharpen",
+          "reason": "measured blur 4045.91 is at or above 120; sharpening a readable page measured slightly negative"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 4045.91,
+        "brightness_mean": 242.71,
+        "contrast_std": 47.39,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 63.61,
+        "text_readability_proxy": 0.0504
+      }
+    },
+    "before": {
+      "span_count": 463,
+      "text_chars": 2611,
+      "mean_confidence": 91.32,
+      "uncertain_count": 21,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1215.0
+    },
+    "after": {
+      "span_count": 471,
+      "text_chars": 2621,
+      "mean_confidence": 92.42,
+      "uncertain_count": 28,
+      "preprocessing": [
+        "deskew"
+      ],
+      "applied": [
+        "deskew"
+      ],
+      "fallback": false,
+      "duration_ms": 3929.2
+    }
+  },
+  {
+    "file": "set3_p1_noise.png",
+    "variant": "noise",
+    "quality": {
+      "blur_laplacian_variance": 1810.02,
+      "brightness_mean": 237.85,
+      "contrast_std": 40.74,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 42.54,
+      "text_readability_proxy": 0.0503
+    },
+    "decision": {
+      "needed": false,
+      "operations": [],
+      "reasons": {
+        "none": "measured quality is readable; original image used unchanged"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        },
+        {
+          "operation": "sharpen",
+          "reason": "measured blur 1810.02 is at or above 120; sharpening a readable page measured slightly negative"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 1810.02,
+        "brightness_mean": 237.85,
+        "contrast_std": 40.74,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 42.54,
+        "text_readability_proxy": 0.0503
+      }
+    },
+    "before": {
+      "span_count": 482,
+      "text_chars": 2646,
+      "mean_confidence": 92.13,
+      "uncertain_count": 34,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1403.0
+    },
+    "after": {
+      "span_count": 482,
+      "text_chars": 2646,
+      "mean_confidence": 92.13,
+      "uncertain_count": 34,
+      "preprocessing": [],
+      "applied": [],
+      "fallback": null,
+      "duration_ms": 2430.7
+    }
+  },
+  {
+    "file": "set3_p1_blur.png",
+    "variant": "blur",
+    "quality": {
+      "blur_laplacian_variance": 31.61,
+      "brightness_mean": 243.06,
+      "contrast_std": 29.67,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 5.62,
+      "text_readability_proxy": 0.047
+    },
+    "decision": {
+      "needed": true,
+      "operations": [
+        "sharpen"
+      ],
+      "reasons": {
+        "sharpen": "measured blur 31.6 < 120; unsharp mask measured +1.38 to +2.31 mean confidence"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 31.61,
+        "brightness_mean": 243.06,
+        "contrast_std": 29.67,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 5.62,
+        "text_readability_proxy": 0.047
+      }
+    },
+    "before": {
+      "span_count": 457,
+      "text_chars": 2506,
+      "mean_confidence": 88.93,
+      "uncertain_count": 34,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1123.5
+    },
+    "after": {
+      "span_count": 461,
+      "text_chars": 2595,
+      "mean_confidence": 91.24,
+      "uncertain_count": 18,
+      "preprocessing": [
+        "sharpen"
+      ],
+      "applied": [
+        "sharpen"
+      ],
+      "fallback": false,
+      "duration_ms": 3731.8
+    }
+  },
+  {
+    "file": "set3_p4_clean.png",
+    "variant": "clean",
+    "quality": {
+      "blur_laplacian_variance": 4184.97,
+      "brightness_mean": 246.02,
+      "contrast_std": 41.97,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 64.69,
+      "text_readability_proxy": 0.0385
+    },
+    "decision": {
+      "needed": false,
+      "operations": [],
+      "reasons": {
+        "none": "measured quality is readable; original image used unchanged"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        },
+        {
+          "operation": "sharpen",
+          "reason": "measured blur 4184.97 is at or above 120; sharpening a readable page measured slightly negative"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 4184.97,
+        "brightness_mean": 246.02,
+        "contrast_std": 41.97,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 64.69,
+        "text_readability_proxy": 0.0385
+      }
+    },
+    "before": {
+      "span_count": 391,
+      "text_chars": 2120,
+      "mean_confidence": 89.8,
+      "uncertain_count": 22,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1008.5
+    },
+    "after": {
+      "span_count": 391,
+      "text_chars": 2120,
+      "mean_confidence": 89.8,
+      "uncertain_count": 22,
+      "preprocessing": [],
+      "applied": [],
+      "fallback": null,
+      "duration_ms": 2054.9
+    }
+  },
+  {
+    "file": "set3_p4_dark.png",
+    "variant": "dark",
+    "quality": {
+      "blur_laplacian_variance": 737.71,
+      "brightness_mean": 103.21,
+      "contrast_std": 17.66,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 27.16,
+      "text_readability_proxy": 0.0385
+    },
+    "decision": {
+      "needed": false,
+      "operations": [],
+      "reasons": {
+        "none": "measured quality is readable; original image used unchanged"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        },
+        {
+          "operation": "sharpen",
+          "reason": "measured blur 737.71 is at or above 120; sharpening a readable page measured slightly negative"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 737.71,
+        "brightness_mean": 103.21,
+        "contrast_std": 17.66,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 27.16,
+        "text_readability_proxy": 0.0385
+      }
+    },
+    "before": {
+      "span_count": 392,
+      "text_chars": 2120,
+      "mean_confidence": 90.01,
+      "uncertain_count": 23,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1054.7
+    },
+    "after": {
+      "span_count": 392,
+      "text_chars": 2120,
+      "mean_confidence": 90.01,
+      "uncertain_count": 23,
+      "preprocessing": [],
+      "applied": [],
+      "fallback": null,
+      "duration_ms": 2141.2
+    }
+  },
+  {
+    "file": "set3_p4_lowcontrast.png",
+    "variant": "lowcontrast",
+    "quality": {
+      "blur_laplacian_variance": 135.9,
+      "brightness_mean": 170.4,
+      "contrast_std": 7.52,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 11.66,
+      "text_readability_proxy": 0.0379
+    },
+    "decision": {
+      "needed": false,
+      "operations": [],
+      "reasons": {
+        "none": "measured quality is readable; original image used unchanged"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        },
+        {
+          "operation": "sharpen",
+          "reason": "measured blur 135.9 is at or above 120; sharpening a readable page measured slightly negative"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 135.9,
+        "brightness_mean": 170.4,
+        "contrast_std": 7.52,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 11.66,
+        "text_readability_proxy": 0.0379
+      }
+    },
+    "before": {
+      "span_count": 391,
+      "text_chars": 2119,
+      "mean_confidence": 89.56,
+      "uncertain_count": 24,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1110.8
+    },
+    "after": {
+      "span_count": 391,
+      "text_chars": 2119,
+      "mean_confidence": 89.56,
+      "uncertain_count": 24,
+      "preprocessing": [],
+      "applied": [],
+      "fallback": null,
+      "duration_ms": 2163.7
+    }
+  },
+  {
+    "file": "set3_p4_skew.png",
+    "variant": "skew",
+    "quality": {
+      "blur_laplacian_variance": 3159.96,
+      "brightness_mean": 245.77,
+      "contrast_std": 41.19,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 56.21,
+      "text_readability_proxy": 0.039
+    },
+    "decision": {
+      "needed": false,
+      "operations": [],
+      "reasons": {
+        "none": "measured quality is readable; original image used unchanged"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        },
+        {
+          "operation": "sharpen",
+          "reason": "measured blur 3159.96 is at or above 120; sharpening a readable page measured slightly negative"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 3159.96,
+        "brightness_mean": 245.77,
+        "contrast_std": 41.19,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 56.21,
+        "text_readability_proxy": 0.039
+      }
+    },
+    "before": {
+      "span_count": 383,
+      "text_chars": 2110,
+      "mean_confidence": 87.47,
+      "uncertain_count": 35,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1047.0
+    },
+    "after": {
+      "span_count": 391,
+      "text_chars": 2119,
+      "mean_confidence": 90.19,
+      "uncertain_count": 23,
+      "preprocessing": [
+        "deskew"
+      ],
+      "applied": [
+        "deskew"
+      ],
+      "fallback": false,
+      "duration_ms": 3567.6
+    }
+  },
+  {
+    "file": "set3_p4_noise.png",
+    "variant": "noise",
+    "quality": {
+      "blur_laplacian_variance": 1390.75,
+      "brightness_mean": 240.64,
+      "contrast_std": 35.3,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 37.29,
+      "text_readability_proxy": 0.039
+    },
+    "decision": {
+      "needed": false,
+      "operations": [],
+      "reasons": {
+        "none": "measured quality is readable; original image used unchanged"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        },
+        {
+          "operation": "sharpen",
+          "reason": "measured blur 1390.75 is at or above 120; sharpening a readable page measured slightly negative"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 1390.75,
+        "brightness_mean": 240.64,
+        "contrast_std": 35.3,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 37.29,
+        "text_readability_proxy": 0.039
+      }
+    },
+    "before": {
+      "span_count": 390,
+      "text_chars": 2119,
+      "mean_confidence": 89.64,
+      "uncertain_count": 23,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 1043.0
+    },
+    "after": {
+      "span_count": 390,
+      "text_chars": 2119,
+      "mean_confidence": 89.64,
+      "uncertain_count": 23,
+      "preprocessing": [],
+      "applied": [],
+      "fallback": null,
+      "duration_ms": 2141.6
+    }
+  },
+  {
+    "file": "set3_p4_blur.png",
+    "variant": "blur",
+    "quality": {
+      "blur_laplacian_variance": 23.19,
+      "brightness_mean": 246.03,
+      "contrast_std": 25.9,
+      "skew_angle_degrees": 0.0,
+      "noise_estimate": 4.82,
+      "text_readability_proxy": 0.0365
+    },
+    "decision": {
+      "needed": true,
+      "operations": [
+        "sharpen"
+      ],
+      "reasons": {
+        "sharpen": "measured blur 23.2 < 120; unsharp mask measured +1.38 to +2.31 mean confidence"
+      },
+      "skipped": [
+        {
+          "operation": "deskew",
+          "reason": "measured skew +0.00 deg is within 1 deg; rotation cannot help"
+        }
+      ],
+      "rejected_signals": [
+        {
+          "signal": "skew_angle_degrees",
+          "reason": "reports 0.00 deg on a page rotated by 3.5 deg; not discriminative",
+          "replaced_by": "projection-profile estimator (estimate_skew)"
+        },
+        {
+          "signal": "noise_estimate",
+          "reason": "lower on a deliberately noisy page (42.5) than on a clean one (73.3)",
+          "replaced_by": null
+        },
+        {
+          "signal": "autocontrast",
+          "reason": "measured +0.19/+0.44 and -0.76 confidence; not reliable",
+          "replaced_by": null
+        },
+        {
+          "signal": "otsu_binarize",
+          "reason": "measured -0.64/-0.93 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "median_denoise",
+          "reason": "measured -1.13/-1.45 confidence; harmful",
+          "replaced_by": null
+        },
+        {
+          "signal": "upscale",
+          "reason": "measured -0.90 confidence; harmful",
+          "replaced_by": null
+        }
+      ],
+      "quality": {
+        "width": 1275,
+        "height": 2100,
+        "blur_laplacian_variance": 23.19,
+        "brightness_mean": 246.03,
+        "contrast_std": 25.9,
+        "skew_angle_degrees_reported": 0.0,
+        "skew_angle_degrees_measured": 0.0,
+        "noise_estimate": 4.82,
+        "text_readability_proxy": 0.0365
+      }
+    },
+    "before": {
+      "span_count": 376,
+      "text_chars": 2002,
+      "mean_confidence": 85.54,
+      "uncertain_count": 38,
+      "preprocessing": [],
+      "applied": null,
+      "fallback": null,
+      "duration_ms": 930.6
+    },
+    "after": {
+      "span_count": 393,
+      "text_chars": 2121,
+      "mean_confidence": 86.92,
+      "uncertain_count": 33,
+      "preprocessing": [
+        "sharpen"
+      ],
+      "applied": [
+        "sharpen"
+      ],
+      "fallback": false,
+      "duration_ms": 3279.5
+    }
+  }
+]
