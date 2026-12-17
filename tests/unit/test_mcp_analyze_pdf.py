@@ -215,6 +215,31 @@ def test_digital_pdf_uses_native_extraction(pdf_dir: Path) -> None:
     assert result["vlm_usage"]["pages_with_vlm"] == []
 
 
+def test_large_digital_pdf_over_25_pages_preserves_order(pdf_dir: Path) -> None:
+    path = _digital_pdf(pdf_dir / "large_digital.pdf", pages=30)
+    image_service = _FakeImageService()
+    registry = _registry([str(pdf_dir)], image_service=image_service)
+
+    response = registry.call_tool(
+        "uvie_analyze_pdf",
+        {"source": str(path), "max_pages": 30, "max_vlm_pages": 0},
+    )
+
+    assert response["status"] == "completed"
+    result = response["result"]
+    assert result["page_count"] == 30
+    assert result["processed_pages"] == 30
+    assert [page["page_number"] for page in result["pages"]] == list(range(1, 31))
+    assert result["page_classifications"]["digital"] == 30
+    assert result["overall_status"] == "completed"
+    assert result["failed_pages"] == []
+    assert result["skipped_pages"] == []
+    assert result["errors"] == []
+    assert result["vlm_usage"]["budget"] == 0
+    assert result["vlm_usage"]["pages_with_vlm"] == []
+    assert image_service.calls == []
+
+
 # --------------------------------------------------------------------------
 # Scanned pages
 # --------------------------------------------------------------------------

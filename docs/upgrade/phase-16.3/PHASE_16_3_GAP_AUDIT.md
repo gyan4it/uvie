@@ -33,7 +33,7 @@ rather than silently changed.
 | G-08 | Logo pages classify as `mixed` | **RESOLVED** (accepted) | — | Unchanged by design; retained as accepted limitation |
 | G-09 | Complexity score cannot rank identical rasters | **RESOLVED** (accepted) | — | Deterministic tie-break by page order retained |
 | G-10 | No concurrency / multi-client testing | **IMPLEMENT** (mocked unit-level) + **DEFERRED** (real multi-client load) | Follow-up | `ToolRegistry.call_tool` serialises overlapping callers (lock); 3 mocked concurrency tests prove single in-flight call and lock release after error. Real multi-client concurrency remains deferred by the sequential resource constraint (§9) |
-| G-11 | Documents larger than 25 pages untested | **VALIDATE** | E | Extend with a >25-page derived document where practical |
+| G-11 | Documents larger than 25 pages untested | **VALIDATED** (synthetic) | E | Added derived 30-page digital PDF regression (`max_pages=30`); order/aggregation preserved, all digital, VLM budget not exceeded, no failures/skips. Genuine large scanner asset remains untested. |
 
 ## Workstream-specific gap matrix
 
