@@ -27,7 +27,7 @@ rather than silently changed.
 | G-02 | JobQueue / CacheManager not wired into the PDF flow | **IMPLEMENT** (scoped: VLM cache only) + **DEFERRED** (JobQueue/PDF wiring) | Follow-up | `CacheManager` now backs VLM observation reuse keyed by input content hash, model id/digest, task, question, options and cache schema. JobQueue/PDF-flow wiring remains deferred per pack_22 `DEFERRED_SCOPE_REGISTER.md` |
 | G-03 | OCR preprocessing is not adaptive | **IMPLEMENT** | B | Quality-driven decision engine; measured before/after comparison |
 | G-04 | Document audit text-granularity mismatch | **IMPLEMENT** | C | Page/structural context, table cells, headers/footers, changed-content reporting |
-| G-05 | `uvie_analyze_video` returns `MODEL_NOT_CONFIGURED` | **DEFERRED** | — | Spec §13 forbids video perception |
+| G-05 | `uvie_analyze_video` returns `MODEL_NOT_CONFIGURED` | **IMPLEMENTED** (bounded probe, not continuous perception) | A | Commit `32ebbe5` added a real ffprobe/ffmpeg probe, bounded frame sampling, per-frame VLM timeline and graceful no-VLM limitation. ADR-0007/0008 still forbid representing sparse sampling as continuous video perception |
 | G-06 | No genuine scanner asset | **BLOCKED** (environmental) | E | Must be recorded as a validation dependency, never simulated as real |
 | G-07 | Document deadline cannot interrupt an in-flight VLM call | **IMPLEMENT** (visibility) + **RESOLVED** (investigation) | D | `httpx` request has no safe mid-flight cancel surface exposed by the adapter; make overrun explicit and documented |
 | G-08 | Logo pages classify as `mixed` | **RESOLVED** (accepted) | — | Unchanged by design; retained as accepted limitation |
@@ -164,3 +164,37 @@ Gates after this follow-up (measured 2026-12-17, `.venv`, Python 3.12.10):
 | Ruff format | `python -m ruff format --check src tests` | `130 files already formatted` |
 | Mypy | `python -m mypy src` | `Success: no issues found in 71 source files` |
 | Pytest | `python -m pytest -q` | `373 passed, 3 warnings in 22.45s` |
+
+## Live validation on the user-supplied PDF (2026-12-17)
+
+The user supplied `BIHAR_BUILDING_BYELAWS_2026_EXECUTIVE_SUMMARY.pdf` and asked for live tests of
+G-06, G-02 and G-10. The asset was copied into the allowed root `C:/UVIE/workspace/_opencode_tmp/`
+and examined with PyMuPDF before any tool call.
+
+- **Asset characterisation** — 4 pages, 595x842 pt, PDF 1.4, all pages with native extractable
+  text (4149 / 4852 / 5115 / 4040 chars) and **zero page images**. Live `uvie_analyze_pdf`
+  reported `page_count=4`, `processed_pages=4`, `classifications={digital:4}`, all pages
+  `native_text_only`, no failures/skips/errors, VLM budget 0. This is a **digital PDF**, not a
+  scanner capture, so it cannot satisfy G-06.
+- **G-02 (live VLM cache)** — with Ollama `qwen2.5vl:3b` running, two identical
+  `uvie_visual_question` calls on `C:/UVIE/workspace/v6-scan/v6-p001.png` completed: first
+  **68,626 ms** (real CPU VLM inference), second **28 ms**. Both returned the same summary
+  (`"Digital Saaksharta"`). Exactly one cache entry was written under `~/.uvie/vlm_cache`,
+  containing the expected serialised observation keys. This demonstrates real cache reuse,
+  not just the mocked unit test. JobQueue/PDF-flow wiring remains deferred.
+- **G-10 (live concurrency)** — four threads called the real `ToolRegistry.call_tool` with an
+  instrumented VLM stub (0.25 s simulated latency) to stay within the RAM ceiling. Result:
+  `vlm_calls=4`, `max_in_flight=1`, all four `status=completed`, no errors, elapsed 1.02 s
+  (4 x 0.25 s = exactly serial). Real multi-client load remains deferred.
+- **G-06 (scanned-parser robustness only)** — live `uvie_analyze_pdf` on the **derived**
+  image-only fixture `SET3_scanned_p1.pdf` (`max_vlm_pages=0`) reported `classification=scanned`,
+  processing profile `scanned+image_pipeline`, 1/1 pages processed, no failures, and OCR text
+  blocks from Tesseract with measured confidence (e.g. `CHENNAI` 92, `SAHODAYA` 91,
+  `SCHOOLS` 96) plus CV-measured regions. The asset is explicitly documented as rasterised
+  (`PHASE_16_2_IMPLEMENTATION.md`), so per `DEFERRED_SCOPE_REGISTER.md` this is **not** genuine
+  scanner validation. G-06 stays **BLOCKED** pending a real scanner asset.
+- **Safety** — Ollama was started for the live VLM work and, after the first inference, the
+  measured free RAM fell to **739 MB / 7884 MB (CRITICAL)** with `llama-server` at 2339 MB.
+  The model was unloaded immediately (`ollama stop qwen2.5vl:3b`); health recovered to
+  **4054 MB free (48.6%)**. No unrelated tooling was stopped. Real multi-client load was
+  therefore not attempted.
