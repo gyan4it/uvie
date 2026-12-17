@@ -24,7 +24,7 @@ rather than silently changed.
 | # | Phase 16.2 gap | Classification | Phase 16.3 workstream | Notes |
 |---|---|---|---|---|
 | G-01 | Tiling is planned, not executed (`max_tiles` bounds a plan, no inference) | **IMPLEMENT** | A | New tile-inference runner reusing `TilingEngine` and the single existing VLM worker |
-| G-02 | JobQueue / CacheManager not wired into the PDF flow | **DEFERRED** | — | Spec §13 forbids JobQueue/CacheManager integration in this phase |
+| G-02 | JobQueue / CacheManager not wired into the PDF flow | **IMPLEMENT** (scoped: VLM cache only) + **DEFERRED** (JobQueue/PDF wiring) | Follow-up | `CacheManager` now backs VLM observation reuse keyed by input content hash, model id/digest, task, question, options and cache schema. JobQueue/PDF-flow wiring remains deferred per pack_22 `DEFERRED_SCOPE_REGISTER.md` |
 | G-03 | OCR preprocessing is not adaptive | **IMPLEMENT** | B | Quality-driven decision engine; measured before/after comparison |
 | G-04 | Document audit text-granularity mismatch | **IMPLEMENT** | C | Page/structural context, table cells, headers/footers, changed-content reporting |
 | G-05 | `uvie_analyze_video` returns `MODEL_NOT_CONFIGURED` | **DEFERRED** | — | Spec §13 forbids video perception |
@@ -32,7 +32,7 @@ rather than silently changed.
 | G-07 | Document deadline cannot interrupt an in-flight VLM call | **IMPLEMENT** (visibility) + **RESOLVED** (investigation) | D | `httpx` request has no safe mid-flight cancel surface exposed by the adapter; make overrun explicit and documented |
 | G-08 | Logo pages classify as `mixed` | **RESOLVED** (accepted) | — | Unchanged by design; retained as accepted limitation |
 | G-09 | Complexity score cannot rank identical rasters | **RESOLVED** (accepted) | — | Deterministic tie-break by page order retained |
-| G-10 | No concurrency / multi-client testing | **DEFERRED** | — | Sequential design is a mandatory resource constraint (§9) |
+| G-10 | No concurrency / multi-client testing | **IMPLEMENT** (mocked unit-level) + **DEFERRED** (real multi-client load) | Follow-up | `ToolRegistry.call_tool` serialises overlapping callers (lock); 3 mocked concurrency tests prove single in-flight call and lock release after error. Real multi-client concurrency remains deferred by the sequential resource constraint (§9) |
 | G-11 | Documents larger than 25 pages untested | **VALIDATE** | E | Extend with a >25-page derived document where practical |
 
 ## Workstream-specific gap matrix
@@ -130,3 +130,37 @@ rather than silently changed.
 Backward-compatibility constraints honoured: no tool removed or renamed; no new **required**
 argument; `uvie_analyze_image` keeps `vlm_policy="always"` and its legacy result keys; the
 perception schema stays `2.0`; `uvie_perceive` and `uvie_analyze_pdf` keep their existing fields.
+
+## Scoped follow-up: G-02 VLM cache and G-10 mocked concurrency (2026-12-17)
+
+Scope was limited to the two safe items permitted by `pack_22` `DEFERRED_SCOPE_REGISTER.md`:
+evaluate VLM cache integration (no JobQueue/PDF-flow wiring) and add mocked concurrency
+tests (no real multi-client load).
+
+- **G-02 (VLM cache only)** — `ImageAnalysisService` accepts an optional `CacheManager`
+  (`cache=None` default, so existing callers are unchanged). Successful VLM observations
+  without structured findings/evidence are cached and reused only when every key component
+  matches: cache schema, prompt version, task, question, options, adapter/model identity
+  (`OllamaAdapter.cache_identity()` includes `model_id` and the `/api/tags` model digest when
+  reachable), and input content SHA-256. Corrupt/mismatched cache payloads are skipped and
+  fall back to the adapter. `build_default_server()` and `create_default_app()` construct
+  the cache from `processing.cache_enabled` / `processing.cache_dir` (default
+  `~/.uvie/vlm_cache`). No JobQueue or PDF job-flow wiring was added; that remains deferred.
+- **G-10 (mocked concurrency only)** — `ToolRegistry.call_tool` wraps dispatch in a
+  `threading.Lock`, serialising overlapping callers to match the single-VLM-worker resource
+  constraint. New `tests/unit/test_concurrency_safety.py` uses fake services (no network,
+  no real VLM) to assert: concurrent visual-question calls never exceed 1 in flight, concurrent
+  PDF calls do not overlap VLM calls, and the lock is released after an error. No real
+  multi-client load was executed; that remains deferred.
+- **Repository integrity** — `.gitignore` line `models/` was unintentionally ignoring the
+  source package `src/uvie/adapters/models/` (`ollama_adapter.py`, `__init__.py`), so the
+  package was absent from git. Added `!src/uvie/adapters/models/` and tracked both files.
+
+Gates after this follow-up (measured 2026-12-17, `.venv`, Python 3.12.10):
+
+| Gate | Command | Result |
+|---|---|---|
+| Ruff lint | `python -m ruff check src tests` | `All checks passed!` |
+| Ruff format | `python -m ruff format --check src tests` | `130 files already formatted` |
+| Mypy | `python -m mypy src` | `Success: no issues found in 71 source files` |
+| Pytest | `python -m pytest -q` | `373 passed, 3 warnings in 22.45s` |

@@ -124,7 +124,19 @@ def create_default_app(config: UvieConfig | None = None) -> FastAPI:
     )
     router = _FakeTaskRouter()
     normalizer = DefaultResultNormalizer()
-    image_service = ImageAnalysisService(router, normalizer, {"ollama": adapter})
+    from pathlib import Path
+
+    from uvie.application.cache import CacheManager
+
+    cache = None
+    if config.processing.cache_enabled:
+        cache_root = (
+            Path(config.processing.cache_dir).expanduser()
+            if config.processing.cache_dir
+            else Path.home() / ".uvie" / "vlm_cache"
+        )
+        cache = CacheManager(cache_root)
+    image_service = ImageAnalysisService(router, normalizer, {"ollama": adapter}, cache=cache)
 
     from uvie.intelligence.cv import OpenCVLayoutAnalyzer, PillowColorAnalyzer
     from uvie.intelligence.ocr.tesseract_adapter import TesseractOCRAdapter

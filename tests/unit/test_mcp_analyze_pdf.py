@@ -667,3 +667,85 @@ def test_existing_tools_still_listed(pdf_dir: Path) -> None:
         "uvie_audit_document",
         "uvie_tile_image",
     } <= names
+
+
+# --------------------------------------------------------------------------
+# Scoped VLM cache reuse (G-02: CacheManager for VLM calls only)
+# --------------------------------------------------------------------------
+
+
+def test_repeated_pdf_analysis_reuses_vlm_cache(pdf_dir: Path, image_file: Path) -> None:
+    from uvie.application.cache import CacheManager
+    from uvie.application.image_analysis_service import ImageAnalysisService
+    from uvie.application.result_normalizer import DefaultResultNormalizer
+    from uvie.domain.models import ModelObservation
+
+    class _CacheRouter:
+        def route(self, request: Any) -> str:
+            return "fake"
+
+        def supports(self, task: str) -> bool:
+            return True
+
+        def capabilities(self) -> dict[str, Any]:
+            return {}
+
+        def health_check(self) -> dict[str, Any]:
+            return {"status": "healthy"}
+
+    class _CountingAdapter:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def capabilities(self) -> dict[str, Any]:
+            return {"adapter": "fake", "model_id": "fake-vlm:1"}
+
+        def health_check(self) -> dict[str, Any]:
+            return {"status": "healthy"}
+
+        def analyze_image(
+            self, asset: Any, question: str, options: dict[str, Any]
+        ) -> ModelObservation:
+            self.calls += 1
+            return ModelObservation(
+                summary=f"VLM summary {self.calls}",
+                model_id="fake-vlm:1",
+                runtime="fake",
+            )
+
+        def analyze_video(
+            self, asset: Any, question: str, options: dict[str, Any]
+        ) -> ModelObservation:
+            raise NotImplementedError
+
+        def close(self) -> None:
+            return None
+
+    path = _scanned_pdf(pdf_dir / "cached.pdf", image_file)
+    adapter = _CountingAdapter()
+    cache = CacheManager(pdf_dir / "vlm_cache")
+    image_service = ImageAnalysisService(
+        _CacheRouter(),  # type: ignore[arg-type]
+        DefaultResultNormalizer(),
+        {"fake": adapter},  # type: ignore[dict-item]
+        cache=cache,
+    )
+    registry = ToolRegistry(
+        image_service=image_service,
+        color_service=_FakeColorService(),
+        document_service=_FakeDocumentService(),
+        allowed_roots=[str(pdf_dir)],
+    )
+
+    first = registry.call_tool("uvie_analyze_pdf", {"source": str(path)})
+    second = registry.call_tool("uvie_analyze_pdf", {"source": str(path)})
+
+    assert first["status"] == "completed"
+    assert second["status"] == "completed"
+    assert adapter.calls == 1
+    first_page = first["result"]["pages"][0]
+    second_page = second["result"]["pages"][0]
+    assert first_page["vlm"]["used"] is True
+    assert second_page["vlm"]["used"] is True
+    assert first_page["perception"]["claims"] == second_page["perception"]["claims"]
+    assert first_page["vlm"] == second_page["vlm"]

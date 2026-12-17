@@ -44,6 +44,10 @@ class ProcessingConfig(BaseModel):
     queue_enabled: bool = Field(True)
     resumable: bool = Field(True)
     cache_enabled: bool = Field(True)
+    cache_dir: str = Field(
+        "",
+        description="Directory for VLM result cache; empty uses ~/.uvie/vlm_cache.",
+    )
 
 
 class OllamaConfig(BaseModel):

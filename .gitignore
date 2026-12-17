@@ -17,6 +17,7 @@ build/
 *.egg-info/
 .eggs/
 models/
+!src/uvie/adapters/models/
 model_cache/
 datasets/raw/
 datasets/private/

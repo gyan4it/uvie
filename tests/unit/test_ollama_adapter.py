@@ -113,3 +113,45 @@ def test_analyze_image_connection_error_raises(tmp_path) -> None:
         adapter.analyze_image(asset, "Q", {})
     assert exc_info.value.code == "ADAPTER_UNAVAILABLE"
     adapter.close()
+
+
+def test_cache_identity_includes_model_digest() -> None:
+    requests: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request.url.path)
+        return httpx.Response(
+            200,
+            json={"models": [{"name": "qwen2.5-vl:3b", "digest": "sha256:abc123"}]},
+        )
+
+    adapter = OllamaAdapter(base_url="http://127.0.0.1:11434", model_id="qwen2.5-vl:3b")
+    adapter._client = httpx.Client(base_url="http://127.0.0.1:11434", transport=_transport(handler))
+
+    first = adapter.cache_identity()
+    second = adapter.cache_identity()
+
+    assert first == {
+        "adapter": "ollama",
+        "model_id": "qwen2.5-vl:3b",
+        "model_digest": "sha256:abc123",
+    }
+    assert second == first
+    # Digest lookup is cached on the adapter (one tags request total).
+    assert requests == ["/api/tags"]
+    adapter.close()
+
+
+def test_cache_identity_falls_back_when_ollama_unreachable() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("connection refused")
+
+    adapter = OllamaAdapter(base_url="http://127.0.0.1:11434", model_id="qwen2.5-vl:3b")
+    adapter._client = httpx.Client(base_url="http://127.0.0.1:11434", transport=_transport(handler))
+
+    assert adapter.cache_identity() == {
+        "adapter": "ollama",
+        "model_id": "qwen2.5-vl:3b",
+        "model_digest": None,
+    }
+    adapter.close()

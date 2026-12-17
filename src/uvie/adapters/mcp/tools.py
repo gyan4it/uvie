@@ -8,6 +8,7 @@ MCP requests/responses to the canonical UVIE contract.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -586,37 +587,42 @@ class ToolRegistry:
         self._document_service = document_service
         self._allowed_roots = allowed_roots
         self._video_service = video_service
+        # G-10: the pipeline is sequential by design (one VLM worker, spec §9).
+        # Hosts such as the FastAPI threadpool can invoke handlers concurrently,
+        # so serialise tool execution here instead of expanding concurrency.
+        self._call_lock = threading.Lock()
 
     def list_tools(self) -> list[dict[str, Any]]:
         return [dict(t) for t in ALL_TOOLS]
 
     def call_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-        try:
-            if name == "uvie_analyze_image":
-                return self._handle_analyze_image(arguments)
-            if name == "uvie_extract_colors":
-                return self._handle_extract_colors(arguments)
-            if name == "uvie_read_document":
-                return self._handle_read_document(arguments)
-            if name == "uvie_analyze_video":
-                return self._handle_analyze_video(arguments)
-            if name == "uvie_visual_question":
-                return self._handle_visual_question(arguments)
-            if name == "uvie_analyze_layout":
-                return self._handle_analyze_layout(arguments)
-            if name == "uvie_compare_images":
-                return self._handle_compare_images(arguments)
-            if name == "uvie_perceive":
-                return self._handle_perceive(arguments)
-            if name == "uvie_audit_document":
-                return self._handle_audit_document(arguments)
-            if name == "uvie_tile_image":
-                return self._handle_tile_image(arguments)
-            if name == "uvie_analyze_pdf":
-                return self._handle_analyze_pdf(arguments)
-            return _error_response("TASK_UNSUPPORTED", f"Unknown tool '{name}'.", False)
-        except Exception as exc:  # noqa: BLE001 - boundary safety net
-            return _map_exception(exc)
+        with self._call_lock:
+            try:
+                if name == "uvie_analyze_image":
+                    return self._handle_analyze_image(arguments)
+                if name == "uvie_extract_colors":
+                    return self._handle_extract_colors(arguments)
+                if name == "uvie_read_document":
+                    return self._handle_read_document(arguments)
+                if name == "uvie_analyze_video":
+                    return self._handle_analyze_video(arguments)
+                if name == "uvie_visual_question":
+                    return self._handle_visual_question(arguments)
+                if name == "uvie_analyze_layout":
+                    return self._handle_analyze_layout(arguments)
+                if name == "uvie_compare_images":
+                    return self._handle_compare_images(arguments)
+                if name == "uvie_perceive":
+                    return self._handle_perceive(arguments)
+                if name == "uvie_audit_document":
+                    return self._handle_audit_document(arguments)
+                if name == "uvie_tile_image":
+                    return self._handle_tile_image(arguments)
+                if name == "uvie_analyze_pdf":
+                    return self._handle_analyze_pdf(arguments)
+                return _error_response("TASK_UNSUPPORTED", f"Unknown tool '{name}'.", False)
+            except Exception as exc:  # noqa: BLE001 - boundary safety net
+                return _map_exception(exc)
 
     # ---- individual handlers -------------------------------------------
 

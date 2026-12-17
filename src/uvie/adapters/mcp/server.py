@@ -125,7 +125,17 @@ def build_default_server() -> UvieMCPServer:
         ),
     )
     normalizer = DefaultResultNormalizer()
-    image_service = ImageAnalysisService(router, normalizer, {"ollama": adapter})
+    cache = None
+    if config.processing.cache_enabled:
+        from uvie.application.cache import CacheManager
+
+        cache_root = (
+            Path(config.processing.cache_dir).expanduser()
+            if config.processing.cache_dir
+            else Path.home() / ".uvie" / "vlm_cache"
+        )
+        cache = CacheManager(cache_root)
+    image_service = ImageAnalysisService(router, normalizer, {"ollama": adapter}, cache=cache)
 
     from uvie.intelligence.cv import PillowColorAnalyzer
     from uvie.intelligence.ocr.tesseract_adapter import TesseractOCRAdapter

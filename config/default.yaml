@@ -28,6 +28,7 @@ processing:
   queue_enabled: true
   resumable: true
   cache_enabled: true
+  cache_dir: ""
 
 models:
   default_vision_adapter: "ollama"
