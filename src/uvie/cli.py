@@ -108,6 +108,41 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_diagnose(args: argparse.Namespace) -> int:
+    """Produce a redacted, bounded diagnostic report.
+
+    Safe by design: no raw page content, no image payloads, no secrets.
+    Reports process/system memory, stage timings (if a trace is provided),
+    and configuration (redacted).
+    """
+    from uvie.observability.tracing import (
+        TraceContext,
+        build_diagnostic_report,
+        format_diagnostic_report,
+    )
+
+    try:
+        config = load_config(getattr(args, "config", None))
+    except Exception as exc:  # noqa: BLE001
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    trace = TraceContext(subsystem="uvie", subsystem_version="0.1.0")
+    report = build_diagnostic_report(
+        trace=trace,
+        include_memory=True,
+        include_config=getattr(args, "include_config", False),
+        config=config,
+        redact=True,
+    )
+
+    if getattr(args, "json", False):
+        _print(report, as_json=True)
+    else:
+        print(format_diagnostic_report(report))
+    return 0
+
+
 def cmd_config_show(args: argparse.Namespace) -> int:
     try:
         config = load_config(getattr(args, "config", None))
@@ -285,6 +320,10 @@ def _build_parser() -> argparse.ArgumentParser:
     doctor = sub.add_parser("doctor", help="Run environment and service diagnostics.")
     doctor.add_argument("--json", action="store_true", help="Output as JSON.")
 
+    diagnose = sub.add_parser("diagnose", help="Produce a redacted, bounded diagnostic report.")
+    diagnose.add_argument("--json", action="store_true", help="Output as JSON.")
+    diagnose.add_argument("--include-config", action="store_true", help="Include redacted config.")
+
     config = sub.add_parser("config", help="Configuration commands.")
     config_sub = config.add_subparsers(dest="config_command")
     config_show = config_sub.add_parser("show", help="Show resolved configuration.")
@@ -356,6 +395,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "doctor":
         return cmd_doctor(args)
+    if args.command == "diagnose":
+        return cmd_diagnose(args)
     if args.command == "config":
         if getattr(args, "config_command", None) == "show":
             return cmd_config_show(args)

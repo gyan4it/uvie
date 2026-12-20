@@ -1358,6 +1358,15 @@ class ToolRegistry:
                     "selected to answer the question (highest-value page)"
                 )
 
+        # --- RAM precheck before heavy VLM work -----------------------------
+        from uvie.application.resource_gate import check_ram_available
+
+        ram_ok, ram_msg = check_ram_available(min_free_mb=1000)
+        if not ram_ok:
+            return _error_response("RAM_INSUFFICIENT", ram_msg, True)
+        if "CAUTION" in ram_msg:
+            warnings.append(ram_msg)
+
         # --- Phase 3: per-page perception ----------------------------------
         overrun_pages: list[dict[str, Any]] = []
         try:

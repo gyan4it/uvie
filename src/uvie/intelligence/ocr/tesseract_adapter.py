@@ -60,11 +60,22 @@ class TesseractOCRAdapter(OCRAdapter):
         language: str = "eng",
         preprocess: str = "none",
         compare_preprocessing: bool = False,
+        cache_dir: str | None = None,
     ) -> None:
         self._language = language
         self._preprocess = preprocess
         self._compare_preprocessing = compare_preprocessing
         self._pytesseract = _load_pytesseract()
+        # Optional content-hash cache for OCR results (deterministic: same
+        # image + language + preprocessing => same output).
+        self._cache = None
+        if cache_dir:
+            try:
+                from uvie.application.cache import CacheManager
+
+                self._cache = CacheManager(cache_dir)
+            except Exception:  # noqa: BLE001 - cache is optional
+                self._cache = None
 
     def extract(self, asset: MediaAsset) -> dict[str, Any]:
         if not asset.storage_ref or not os.path.exists(asset.storage_ref):
@@ -72,6 +83,25 @@ class TesseractOCRAdapter(OCRAdapter):
 
         if isinstance(self._pytesseract, _PytesseractUnavailable):
             raise AdapterUnavailableError(self._pytesseract._reason)
+
+        # Cache check: same image + language + preprocessing => same result.
+        cache_key: str | None = None
+        if self._cache is not None:
+            try:
+                import hashlib
+
+                digest = hashlib.sha256()
+                with open(asset.storage_ref, "rb") as _f:
+                    for _chunk in iter(lambda: _f.read(1024 * 1024), b""):
+                        digest.update(_chunk)
+                cache_key = self._cache.fingerprint(
+                    digest.hexdigest(), self._language, self._preprocess
+                )
+                cached = self._cache.get(cache_key)
+                if isinstance(cached, dict) and cached.get("engine") == "tesseract":
+                    return cached
+            except (OSError, Exception):  # noqa: BLE001 - cache is advisory
+                cache_key = None
 
         preprocessing: list[str] = []
         image_input: Any = asset.storage_ref
@@ -207,7 +237,7 @@ class TesseractOCRAdapter(OCRAdapter):
 
         comparison = self._compare_against_original(asset, transform, spans)
 
-        return {
+        result = {
             "engine": "tesseract",
             "engine_version": version,
             "language": self._language,
@@ -229,6 +259,15 @@ class TesseractOCRAdapter(OCRAdapter):
                 "coordinate_space": "pixel",
             },
         }
+
+        # Store in cache if available.
+        if self._cache is not None and cache_key is not None:
+            try:
+                self._cache.put(cache_key, result)
+            except Exception:  # noqa: BLE001, S110 - cache is advisory
+                pass
+
+        return result
 
     def _adaptive(self, asset: MediaAsset) -> tuple[dict[str, Any], Any, dict[str, Any] | None]:
         """Decide preprocessing from measured quality and measured skew, then apply it."""

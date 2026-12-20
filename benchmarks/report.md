@@ -1,15 +1,15 @@
 # UVIE Benchmark Report — uvie-benchmark
 
-Run ID: e2df0757-e083-4e94-9192-b6115b7e69a2
-Started (UTC): 2026-12-11T14:56:08.877242+00:00
-Completed (UTC): 2026-12-11T14:56:08.954616+00:00
+Run ID: c7913a84-8179-4000-b050-e19943ab1028
+Started (UTC): 2026-12-20T16:07:13.619294+00:00
+Completed (UTC): 2026-12-20T16:07:13.710337+00:00
 
 ## Summary
 
 - Total cases: 8
 - Passed: 8
 - Pass rate: 100.0%
-- Total latency (ms): 17.60
+- Total latency (ms): 22.85
 
 ## Hardware
 
@@ -66,14 +66,14 @@ Completed (UTC): 2026-12-11T14:56:08.954616+00:00
 
 | Case ID | Name | Category | Passed | Latency (ms) | Requires Model | Error |
 |---------|------|----------|--------|--------------|----------------|-------|
-| bench-layout-clean | Clean digital page layout | layout | True | 0.03 | False |  |
+| bench-layout-clean | Clean digital page layout | layout | True | 0.04 | False |  |
 | bench-pixel-blank | Blank page pixel count | pixel | True | 0.00 | False |  |
 | bench-tiling-large | Large image tiling | performance | True | 0.00 | False |  |
-| bench-quality-noisy | Noisy image quality | quality | True | 6.01 | False |  |
+| bench-quality-noisy | Noisy image quality | quality | True | 6.89 | False |  |
 | bench-compare-identical | Identical image comparison | pixel | True | 0.01 | False |  |
-| bench-pdf-digital | Digital PDF ingestion | pdf | True | 6.46 | False |  |
-| bench-cache-hit | Cache hit | cache | True | 1.39 | False |  |
-| bench-job-create | Job creation | job | True | 3.70 | False |  |
+| bench-pdf-digital | Digital PDF ingestion | pdf | True | 8.04 | False |  |
+| bench-cache-hit | Cache hit | cache | True | 1.64 | False |  |
+| bench-job-create | Job creation | job | True | 6.22 | False |  |
 
 ## Metrics Detail
 
@@ -145,7 +145,7 @@ Completed (UTC): 2026-12-11T14:56:08.954616+00:00
 ```json
 {
   "pass": true,
-  "contrast": 49.32
+  "contrast": 49.54
 }
 ```
 
