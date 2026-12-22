@@ -136,9 +136,7 @@ def _ocr_adaptive() -> dict[str, Any]:
         image.save(degraded)
 
     adapter = TesseractOCRAdapter(preprocess="adaptive", compare_preprocessing=True)
-    asset = MediaAsset(
-        source_name=degraded.name, mime_type="image/png", storage_ref=str(degraded)
-    )
+    asset = MediaAsset(source_name=degraded.name, mime_type="image/png", storage_ref=str(degraded))
     started = time.perf_counter()
     result = adapter.extract(asset)
     elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
@@ -244,7 +242,7 @@ def main() -> int:
         while not stop.is_set():
             try:
                 peak_rss = max(peak_rss, process.memory_info().rss)
-            except Exception:
+            except Exception:  # noqa: S110
                 pass
             stop.wait(0.25)
 
@@ -281,30 +279,41 @@ def main() -> int:
         "peak_rss_mb": round(peak_rss / 1024 / 1024, 1),
         "result": payload.get("result"),
     }
-    out = OUT_DIR / (f"{case}_{os.environ['UVIE_VALIDATE_TAG']}.json" if os.environ.get("UVIE_VALIDATE_TAG") else f"{case}.json")
+    out = OUT_DIR / (
+        f"{case}_{os.environ['UVIE_VALIDATE_TAG']}.json"
+        if os.environ.get("UVIE_VALIDATE_TAG")
+        else f"{case}.json"
+    )
     out.write_text(json.dumps(record, indent=2), encoding="utf-8")
 
-    print(f"[{case}] status={record['status']} wall={wall_ms} ms "
-          f"peak_rss={record['peak_rss_mb']} MB")
+    print(
+        f"[{case}] status={record['status']} wall={wall_ms} ms peak_rss={record['peak_rss_mb']} MB"
+    )
     result = payload.get("result")
     if isinstance(result, dict):
         if "page_count" in result:
-            print(f"[{case}] pages={result.get('processed_pages')}/{result.get('page_count')} "
-                  f"overall={result.get('overall_status')} "
-                  f"classifications={result.get('page_classifications')} "
-                  f"vlm_pages={(result.get('vlm_usage') or {}).get('pages_with_vlm')}")
+            print(
+                f"[{case}] pages={result.get('processed_pages')}/{result.get('page_count')} "
+                f"overall={result.get('overall_status')} "
+                f"classifications={result.get('page_classifications')} "
+                f"vlm_pages={(result.get('vlm_usage') or {}).get('pages_with_vlm')}"
+            )
             print(f"[{case}] resource={json.dumps(result.get('resource'))}")
         if "perception" in result:
             vlm = (result.get("perception") or {}).get("vlm") or {}
             print(f"[{case}] vlm_used={vlm.get('used')} tiles={json.dumps(vlm.get('tiles'))}")
         if "checks" in result:
             checks = result["checks"]
-            print(f"[{case}] overall={result.get('overall')} "
-                  f"text={json.dumps({k: checks['text_content'].get(k) for k in ('source_line_count', 'docx_line_count', 'missing_count', 'extra_count', 'changed_count', 'granularity_matched_count')})} "
-                  f"tables={json.dumps(checks.get('tables'))}")
+            print(
+                f"[{case}] overall={result.get('overall')} "
+                f"text={json.dumps({k: checks['text_content'].get(k) for k in ('source_line_count', 'docx_line_count', 'missing_count', 'extra_count', 'changed_count', 'granularity_matched_count')})} "
+                f"tables={json.dumps(checks.get('tables'))}"
+            )
         if "preprocessing_decision" in result:
-            print(f"[{case}] applied={(result.get('preprocessing_decision') or {}).get('applied')} "
-                  f"comparison={json.dumps(result.get('comparison'))}")
+            print(
+                f"[{case}] applied={(result.get('preprocessing_decision') or {}).get('applied')} "
+                f"comparison={json.dumps(result.get('comparison'))}"
+            )
     if payload.get("status") != "completed":
         print(f"[{case}] ERROR: {payload.get('error')}")
     print(f"[{case}] wrote {out}")

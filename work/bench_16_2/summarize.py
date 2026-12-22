@@ -17,4 +17,12 @@ for case in ("digital", "mixed", "scanned", "scanned2p"):
     print("  warnings:", r["warnings"], "errors:", r["errors"])
     print("  sizes:", {(p["width"], p["height"]) for p in pages})
     print("  text_blocks:", [len(p["text_blocks"]) for p in pages])
-    print("  claims:", {p["page_number"]: [c["statement"][:80] for c in ((p.get("perception") or {}).get("claims") or [])] for p in pages})
+    print(
+        "  claims:",
+        {
+            p["page_number"]: [
+                c["statement"][:80] for c in ((p.get("perception") or {}).get("claims") or [])
+            ]
+            for p in pages
+        },
+    )

@@ -1,6 +1,5 @@
 """Runtime backward-compatibility check for the existing image MCP tools."""
 
-import json
 import os
 
 os.environ["UVIE_ALLOWED_INPUT_ROOTS"] = r"C:/UVIE/workspace"
@@ -27,12 +26,27 @@ print(
     "analyze_image:",
     res.get("status"),
     "legacy_keys=",
-    sorted(k for k in r if k in ("request_id", "summary", "findings", "evidence",
-                                 "measurements", "limitations", "task", "api_version")),
+    sorted(
+        k
+        for k in r
+        if k
+        in (
+            "request_id",
+            "summary",
+            "findings",
+            "evidence",
+            "measurements",
+            "limitations",
+            "task",
+            "api_version",
+        )
+    ),
     "perception_schema=",
     (r.get("perception") or {}).get("schema_version"),
-    "regions=", len((r.get("perception") or {}).get("regions") or []),
-    "vlm_policy=", ((r.get("perception") or {}).get("vlm") or {}).get("policy"),
+    "regions=",
+    len((r.get("perception") or {}).get("regions") or []),
+    "vlm_policy=",
+    ((r.get("perception") or {}).get("vlm") or {}).get("policy"),
 )
 
 res = registry.call_tool("uvie_perceive", {"source": image})
@@ -40,9 +54,12 @@ r = res.get("result", {})
 print(
     "perceive:",
     res.get("status"),
-    "schema=", r.get("schema_version"),
-    "vlm=", r.get("vlm"),
-    "graph_nodes=", len(((r.get("graph") or {}).get("nodes")) or []),
+    "schema=",
+    r.get("schema_version"),
+    "vlm=",
+    r.get("vlm"),
+    "graph_nodes=",
+    len(((r.get("graph") or {}).get("nodes")) or []),
 )
 
 res = registry.call_tool("uvie_tile_image", {"source": image, "max_tiles": 4})

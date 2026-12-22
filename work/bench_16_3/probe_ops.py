@@ -8,7 +8,6 @@ only kept in the decision engine if the measurement supports it.
 from __future__ import annotations
 
 import json
-import math
 import time
 from pathlib import Path
 from typing import Any
@@ -98,7 +97,7 @@ def ops(image: Image.Image, names: tuple[str, ...], angle: float) -> Image.Image
         elif name == "binarize":
             gray = ImageOps.grayscale(out)
             t = otsu(gray)
-            out = gray.point(lambda v: 255 if v > t else 0)
+            out = gray.point(lambda v, t=t: 255 if v > t else 0)
         elif name == "upscale":
             out = out.resize((out.width * 2, out.height * 2), Image.Resampling.LANCZOS)
         else:

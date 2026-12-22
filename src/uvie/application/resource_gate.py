@@ -8,6 +8,7 @@ when free RAM is below a threshold, preventing machine freezes.
 Uses psutil (available: 7.2.2). Falls back gracefully when psutil is
 not installed.
 """
+
 from __future__ import annotations
 
 import logging

@@ -3,26 +3,27 @@
 from __future__ import annotations
 
 import json
-import os
-import time
 from pathlib import Path
 
 import fitz
-from PIL import Image
 
-from uvie.media.pdf_ingestor import PdfIngestor
+from uvie.application.cache import CacheManager
+from uvie.application.document_recreation_audit import DocumentRecreationAudit
+from uvie.application.image_comparison import ImageComparator
+from uvie.application.job_queue import JobQueue, JobStore
+from uvie.domain.models import MediaAsset
 from uvie.intelligence.cv.image_quality import ImageQualityAnalyzer
 from uvie.intelligence.cv.layout_analyzer import OpenCVLayoutAnalyzer
 from uvie.intelligence.ocr.tesseract_adapter import TesseractOCRAdapter
+from uvie.media.pdf_ingestor import PdfIngestor
 from uvie.media.tiling import TilingEngine
-from uvie.application.image_comparison import ImageComparator
-from uvie.application.document_recreation_audit import DocumentRecreationAudit
-from uvie.application.job_queue import JobQueue, JobStore
-from uvie.application.cache import CacheManager
-from uvie.domain.models import MediaAsset
 
-PDF = Path(r"C:\Users\Gyan4\Desktop\Rajbardhan XII Pre Board Question 2026-27\QP ACCOUNTANCY (055) CLASS 12 COMMON EXAMINATION SET-3.pdf")
-DOCX = Path(r"C:\Users\Gyan4\Desktop\Rajbardhan XII Pre Board Question 2026-27\outputs\QP ACCOUNTANCY (055) CLASS 12 COMMON EXAMINATION SET-3.docx")
+PDF = Path(
+    r"C:\Users\Gyan4\Desktop\Rajbardhan XII Pre Board Question 2026-27\QP ACCOUNTANCY (055) CLASS 12 COMMON EXAMINATION SET-3.pdf"
+)
+DOCX = Path(
+    r"C:\Users\Gyan4\Desktop\Rajbardhan XII Pre Board Question 2026-27\outputs\QP ACCOUNTANCY (055) CLASS 12 COMMON EXAMINATION SET-3.docx"
+)
 WORK = Path(r"C:\UVIE\workspace\phase15.1")
 WORK.mkdir(parents=True, exist_ok=True)
 PAGE_IMG = WORK / "page1.png"
@@ -104,7 +105,11 @@ queue = JobQueue(store, max_workers=1)
 m = queue.create_job("set3", page_count=3)
 queue.run(m.job_id, lambda idx, man: None)
 m2 = queue.store.load(m.job_id)
-results["job_queue"] = {"status": m2.status, "completed": m2.completed_pages, "failed": m2.failed_pages}
+results["job_queue"] = {
+    "status": m2.status,
+    "completed": m2.completed_pages,
+    "failed": m2.failed_pages,
+}
 
 # Cache
 cache = CacheManager(WORK / "cache")

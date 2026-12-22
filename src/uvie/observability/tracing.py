@@ -13,6 +13,7 @@ Design rules (from UNIFIED_AGENTS.md):
 - Redact credentials, tokens and headers. Cap log size and retention.
 - Provide opt-in local debug capture for controlled test assets.
 """
+
 from __future__ import annotations
 
 import logging
@@ -24,12 +25,27 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 # Keys that must never appear in log output.
-_SECRET_KEYS = frozenset({
-    "password", "passwd", "secret", "token", "api_key", "apikey",
-    "authorization", "auth", "credential", "credentials", "private_key",
-    "access_token", "refresh_token", "client_secret", "client_id",
-    "ollama_base_url", "ollama_model_id",
-})
+_SECRET_KEYS = frozenset(
+    {
+        "password",
+        "passwd",
+        "secret",
+        "token",
+        "api_key",
+        "apikey",
+        "authorization",
+        "auth",
+        "credential",
+        "credentials",
+        "private_key",
+        "access_token",
+        "refresh_token",
+        "client_secret",
+        "client_id",
+        "ollama_base_url",
+        "ollama_model_id",
+    }
+)
 
 
 def redact_secrets(value: Any, *, max_depth: int = 5) -> Any:
@@ -116,9 +132,7 @@ class TraceContext:
             "subsystem_version": self.subsystem_version,
             "started_at": self.started_at,
             "stage_timings": [s.to_dict() for s in self.stage_timings],
-            "total_duration_ms": round(sum(
-                (s.duration_ms or 0.0) for s in self.stage_timings
-            ), 1),
+            "total_duration_ms": round(sum((s.duration_ms or 0.0) for s in self.stage_timings), 1),
         }
 
     def stage(self, name: str, metadata: dict[str, Any] | None = None) -> StageTimer:
@@ -252,7 +266,9 @@ def format_diagnostic_report(report: dict[str, Any]) -> str:
         mem = report["memory"]
         if "error" not in mem:
             lines.append(f"Process RSS: {mem['process_rss_mb']} MB")
-            lines.append(f"System available: {mem['system_available_mb']} MB / {mem['system_total_mb']} MB ({mem['system_used_percent']}% used)")
+            lines.append(
+                f"System available: {mem['system_available_mb']} MB / {mem['system_total_mb']} MB ({mem['system_used_percent']}% used)"
+            )
         else:
             lines.append(f"Memory: {mem['error']}")
         lines.append("")

@@ -20,10 +20,14 @@ def main() -> int:
     staged: list[dict[str, str]] = []
 
     copies = [
-        (PROJECT / "outputs" / "QP ACCOUNTANCY (055) CLASS 12 COMMON EXAMINATION SET-3.docx",
-         WORKSPACE / "SET3_target.docx"),
-        (PROJECT / "outputs" / "QP ACCOUNTANCY (055) CLASS 12 COMMON EXAMINATION SET-1.docx",
-         WORKSPACE / "SET1_target.docx"),
+        (
+            PROJECT / "outputs" / "QP ACCOUNTANCY (055) CLASS 12 COMMON EXAMINATION SET-3.docx",
+            WORKSPACE / "SET3_target.docx",
+        ),
+        (
+            PROJECT / "outputs" / "QP ACCOUNTANCY (055) CLASS 12 COMMON EXAMINATION SET-1.docx",
+            WORKSPACE / "SET1_target.docx",
+        ),
     ]
     for source, target in copies:
         if source.exists() and source != target:
@@ -51,9 +55,7 @@ def main() -> int:
         out_doc = pymupdf.open()
         count = source_doc.page_count
         for index in range(28):
-            pix = source_doc[index % count].get_pixmap(
-                matrix=pymupdf.Matrix(150 / 72, 150 / 72)
-            )
+            pix = source_doc[index % count].get_pixmap(matrix=pymupdf.Matrix(150 / 72, 150 / 72))
             page = out_doc.new_page(width=pix.width * 72 / 150, height=pix.height * 72 / 150)
             page.insert_image(page.rect, pixmap=pix)
         out_doc.save(str(derived))

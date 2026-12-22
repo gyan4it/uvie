@@ -10,6 +10,7 @@ from uvie.intelligence.ocr.tesseract_adapter import TesseractOCRAdapter
 def test_image(tmp_path):
     """Create a minimal test image."""
     from PIL import Image
+
     img = Image.new("RGB", (100, 100), color="white")
     path = tmp_path / "test.png"
     img.save(path)
@@ -67,7 +68,9 @@ def test_ocr_cache_unavailable_adapter(test_image, tmp_path):
 def test_ocr_cache_graceful_on_missing_file(tmp_path):
     cache_dir = tmp_path / "ocr_cache"
     adapter = TesseractOCRAdapter(language="eng", cache_dir=str(cache_dir))
-    asset = MediaAsset(source_name="missing.png", mime_type="image/png", storage_ref=str(tmp_path / "missing.png"))
+    asset = MediaAsset(
+        source_name="missing.png", mime_type="image/png", storage_ref=str(tmp_path / "missing.png")
+    )
     try:
         adapter.extract(asset)
     except (ValueError, Exception):  # noqa: S110

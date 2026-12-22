@@ -7,16 +7,17 @@ evaluation cases. No real user documents are used. No VLM is required
 
 from __future__ import annotations
 
-import json
-import os
 import tempfile
 from pathlib import Path
-from typing import Any
 
 import cv2
 import numpy as np
 from PIL import Image
 
+from uvie.application.cache import CacheManager
+from uvie.application.image_comparison import ImageComparator
+from uvie.application.job_queue import JobQueue, JobStore
+from uvie.domain.models import MediaAsset
 from uvie.evaluation.harness import (
     EvalCase,
     EvaluationHarness,
@@ -29,10 +30,6 @@ from uvie.intelligence.cv.image_quality import ImageQualityAnalyzer
 from uvie.intelligence.cv.layout_analyzer import OpenCVLayoutAnalyzer
 from uvie.media.pdf_ingestor import PdfIngestor
 from uvie.media.tiling import TilingEngine
-from uvie.application.cache import CacheManager
-from uvie.application.image_comparison import ImageComparator
-from uvie.application.job_queue import JobQueue, JobStore
-from uvie.domain.models import MediaAsset
 
 
 def _make_image(path: Path, kind: str) -> None:
@@ -85,7 +82,9 @@ def build_suite(fixtures_dir: Path) -> EvaluationHarness:
         images[kind] = str(p)
 
     # Clean layout case
-    clean_asset = MediaAsset(source_name="clean.png", mime_type="image/png", storage_ref=images["clean"])
+    clean_asset = MediaAsset(
+        source_name="clean.png", mime_type="image/png", storage_ref=images["clean"]
+    )
     clean_result = OpenCVLayoutAnalyzer().analyze(clean_asset)
     harness.add_case(
         layout_case(
@@ -121,14 +120,34 @@ def build_suite(fixtures_dir: Path) -> EvaluationHarness:
     def tiling_fn(expected, tol):
         return {"pass": len(tiles) <= 8 and len(tiles) > 1, "tile_count": len(tiles)}
 
-    harness.add_case(EvalCase(case_id="bench-tiling-large", name="Large image tiling", category="performance", fn=tiling_fn, expected={}, tolerance={}))
+    harness.add_case(
+        EvalCase(
+            case_id="bench-tiling-large",
+            name="Large image tiling",
+            category="performance",
+            fn=tiling_fn,
+            expected={},
+            tolerance={},
+        )
+    )
 
     # Image quality case
     def quality_fn(expected, tol):
-        a = ImageQualityAnalyzer().analyze(MediaAsset(source_name="noisy.png", mime_type="image/png", storage_ref=images["noisy"]))
+        a = ImageQualityAnalyzer().analyze(
+            MediaAsset(source_name="noisy.png", mime_type="image/png", storage_ref=images["noisy"])
+        )
         return {"pass": a["contrast_std"] >= 0, "contrast": a["contrast_std"]}
 
-    harness.add_case(EvalCase(case_id="bench-quality-noisy", name="Noisy image quality", category="quality", fn=quality_fn, expected={}, tolerance={}))
+    harness.add_case(
+        EvalCase(
+            case_id="bench-quality-noisy",
+            name="Noisy image quality",
+            category="quality",
+            fn=quality_fn,
+            expected={},
+            tolerance={},
+        )
+    )
 
     # Comparison case (identical)
     cmp = ImageComparator().compare(images["clean"], images["clean"])
@@ -148,9 +167,21 @@ def build_suite(fixtures_dir: Path) -> EvaluationHarness:
 
     def pdf_fn(expected, tol):
         info = PdfIngestor().ingest(str(pdf_path))
-        return {"pass": info["page_count"] == 1 and info["pages"][0]["page_type"] == "digital", "page_count": info["page_count"]}
+        return {
+            "pass": info["page_count"] == 1 and info["pages"][0]["page_type"] == "digital",
+            "page_count": info["page_count"],
+        }
 
-    harness.add_case(EvalCase(case_id="bench-pdf-digital", name="Digital PDF ingestion", category="pdf", fn=pdf_fn, expected={}, tolerance={}))
+    harness.add_case(
+        EvalCase(
+            case_id="bench-pdf-digital",
+            name="Digital PDF ingestion",
+            category="pdf",
+            fn=pdf_fn,
+            expected={},
+            tolerance={},
+        )
+    )
 
     # Cache case
     cache_dir = fixtures_dir / "cache"
@@ -162,7 +193,16 @@ def build_suite(fixtures_dir: Path) -> EvaluationHarness:
         hit = cache.get(key) == {"ok": True}
         return {"pass": hit, "cache_hit": hit}
 
-    harness.add_case(EvalCase(case_id="bench-cache-hit", name="Cache hit", category="cache", fn=cache_fn, expected={}, tolerance={}))
+    harness.add_case(
+        EvalCase(
+            case_id="bench-cache-hit",
+            name="Cache hit",
+            category="cache",
+            fn=cache_fn,
+            expected={},
+            tolerance={},
+        )
+    )
 
     # Job queue resumability case
     job_dir = fixtures_dir / "jobs"
@@ -178,7 +218,16 @@ def build_suite(fixtures_dir: Path) -> EvaluationHarness:
         queue.run(m.job_id, proc)
         return {"pass": m is not None, "completed": 3}
 
-    harness.add_case(EvalCase(case_id="bench-job-create", name="Job creation", category="job", fn=job_fn, expected={}, tolerance={}))
+    harness.add_case(
+        EvalCase(
+            case_id="bench-job-create",
+            name="Job creation",
+            category="job",
+            fn=job_fn,
+            expected={},
+            tolerance={},
+        )
+    )
 
     return harness
 
@@ -192,7 +241,9 @@ def main() -> int:
         out_md = Path("benchmarks") / "report.md"
         harness.save_report(suite, str(out_json))
         generate_markdown_report(suite, str(out_md))
-        print(f"Cases: {suite.total_cases}, Passed: {suite.passed_cases}, Pass rate: {suite.pass_rate:.1%}")
+        print(
+            f"Cases: {suite.total_cases}, Passed: {suite.passed_cases}, Pass rate: {suite.pass_rate:.1%}"
+        )
         print(f"Report: {out_md}")
     return 0
 

@@ -57,7 +57,7 @@ def main() -> int:
         while not stop.is_set():
             try:
                 peak_rss = max(peak_rss, process.memory_info().rss)
-            except Exception:
+            except Exception:  # noqa: S110
                 pass
             stop.wait(0.25)
 
@@ -91,15 +91,21 @@ def main() -> int:
     pages = result.get("pages", [])
     page_ms = [p.get("timing_ms", {}).get("page_processing_ms", 0) for p in pages]
     print(f"[{case}] wall={wall_ms} ms  peak_rss={payload['peak_rss_mb']} MB")
-    print(f"[{case}] pages={result.get('processed_pages')}/{result.get('page_count')} "
-          f"status={result.get('overall_status')}")
+    print(
+        f"[{case}] pages={result.get('processed_pages')}/{result.get('page_count')} "
+        f"status={result.get('overall_status')}"
+    )
     print(f"[{case}] classifications={result.get('page_classifications')}")
-    print(f"[{case}] vlm_usage={result.get('vlm_usage', {}).get('pages_with_vlm')} "
-          f"budget={result.get('vlm_usage', {}).get('budget')}")
+    print(
+        f"[{case}] vlm_usage={result.get('vlm_usage', {}).get('pages_with_vlm')} "
+        f"budget={result.get('vlm_usage', {}).get('budget')}"
+    )
     print(f"[{case}] resource={result.get('resource')}")
     if page_ms:
-        print(f"[{case}] page_ms min/avg/max = "
-              f"{min(page_ms):.1f}/{sum(page_ms)/len(page_ms):.1f}/{max(page_ms):.1f}")
+        print(
+            f"[{case}] page_ms min/avg/max = "
+            f"{min(page_ms):.1f}/{sum(page_ms) / len(page_ms):.1f}/{max(page_ms):.1f}"
+        )
     print(f"[{case}] wrote {out}")
     return 0
 

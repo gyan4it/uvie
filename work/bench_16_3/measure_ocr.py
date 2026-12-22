@@ -31,9 +31,7 @@ def _stats(result: dict[str, Any]) -> dict[str, Any]:
     return {
         "span_count": len(spans),
         "text_chars": len((result.get("text") or "").strip()),
-        "mean_confidence": (
-            round(sum(confidences) / len(confidences), 2) if confidences else None
-        ),
+        "mean_confidence": (round(sum(confidences) / len(confidences), 2) if confidences else None),
         "uncertain_count": len(result.get("uncertain") or []),
         "preprocessing": result.get("preprocessing"),
         "applied": (result.get("preprocessing_decision") or {}).get("applied"),
@@ -83,16 +81,13 @@ def main() -> None:
     out.write_text(json.dumps(rows, indent=2), encoding="utf-8")
 
     header = (
-        f"{'variant':<12}{'ops':<40}{'spans b/a':<12}{'chars b/a':<12}"
-        f"{'conf b/a':<16}{'verdict'}"
+        f"{'variant':<12}{'ops':<40}{'spans b/a':<12}{'chars b/a':<12}{'conf b/a':<16}{'verdict'}"
     )
     print(header)
     ops_by_variant: dict[str, set[tuple[str, ...]]] = {}
     for row in rows:
         ops = ",".join(row["decision"]["operations"]) or "none"
-        ops_by_variant.setdefault(row["variant"], set()).add(
-            tuple(row["decision"]["operations"])
-        )
+        ops_by_variant.setdefault(row["variant"], set()).add(tuple(row["decision"]["operations"]))
         print(
             f"{row['variant']:<12}{ops:<40}"
             f"{str(row['before']['span_count']) + '/' + str(row['after']['span_count']):<12}"

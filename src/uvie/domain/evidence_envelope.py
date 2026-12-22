@@ -130,7 +130,9 @@ class EvidenceEnvelope(BaseModel):
     for cross-subsystem evidence exchange and provenance tracking.
     """
 
-    schema_version: str = Field("1.0.0", description="Contract version; consumers must refuse unknown majors")
+    schema_version: str = Field(
+        "1.0.0", description="Contract version; consumers must refuse unknown majors"
+    )
     evidence_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     asset_id: str | None = None
     page_ref: PageRef | None = None
@@ -173,15 +175,21 @@ class EvidenceEnvelope(BaseModel):
     ) -> EvidenceEnvelope:
         """Create an envelope from a UVIE evidence item."""
         return cls(
-            source=Source(subsystem=SourceSubsystem.UVIE, version=subsystem_version,
-                          component=component, request_id=request_id),
+            source=Source(
+                subsystem=SourceSubsystem.UVIE,
+                version=subsystem_version,
+                component=component,
+                request_id=request_id,
+            ),
             tier=tier,
             kind=kind,
             observation=observation,
             asset_id=asset_id,
             page_ref=page_ref,
             confidence=Confidence(value=confidence_value, meaning=confidence_meaning),
-            verification=Verification(status=verification_status, references=verification_references or []),
+            verification=Verification(
+                status=verification_status, references=verification_references or []
+            ),
             timing=Timing(duration_ms=duration_ms),
             provenance=provenance or {},
             limitations=limitations or [],
@@ -207,11 +215,19 @@ class EvidenceEnvelope(BaseModel):
         except (TypeError, ValueError):
             conf_val = None
         return cls(
-            source=Source(subsystem=SourceSubsystem.LIGEO, version=ligeo_version,
-                          component=component, request_id=request_id),
+            source=Source(
+                subsystem=SourceSubsystem.LIGEO,
+                version=ligeo_version,
+                component=component,
+                request_id=request_id,
+            ),
             tier=EvidenceTier.DETECTED,
             kind=EvidenceKind.GEOMETRY,
-            observation={"code": issue.get("t"), "detail": issue.get("det"), "rect": issue.get("rect")},
+            observation={
+                "code": issue.get("t"),
+                "detail": issue.get("det"),
+                "rect": issue.get("rect"),
+            },
             asset_id=asset_id,
             page_ref=page_ref,
             confidence=Confidence(value=conf_val, meaning="measurement-implies-claim band"),
@@ -275,14 +291,21 @@ class EvidenceEnvelope(BaseModel):
                 continue
             envelopes.append(
                 cls(
-                    source=Source(subsystem=SourceSubsystem.LIGEO, version=ligeo_version,
-                                component=f"vir_builder/{source_key}", request_id=request_id),
+                    source=Source(
+                        subsystem=SourceSubsystem.LIGEO,
+                        version=ligeo_version,
+                        component=f"vir_builder/{source_key}",
+                        request_id=request_id,
+                    ),
                     tier=tier,
                     kind=kind_map.get(source_key, EvidenceKind.OTHER),
                     observation=data if isinstance(data, dict) else {"data": data},
                     asset_id=asset_id,
                     timestamp=built_at or datetime.now(UTC).isoformat(),
-                    provenance={"input_type": vir.get("input_type"), "vir_schema": vir.get("schema_version")},
+                    provenance={
+                        "input_type": vir.get("input_type"),
+                        "vir_schema": vir.get("schema_version"),
+                    },
                     limitations=vir.get("limitations", []),
                     raw_subsystem_payload=data if isinstance(data, dict) else None,
                 )
@@ -304,9 +327,14 @@ class EvidenceEnvelope(BaseModel):
         for claim in getattr(result, "claims", []) or []:
             envelopes.append(
                 cls(
-                    source=Source(subsystem=SourceSubsystem.UVIE, version=uvie_version,
-                                component="virl/ClaimExtractor",
-                                request_id=str(request_id or getattr(result, "request_id", None)) if (request_id or getattr(result, "request_id", None)) else None),
+                    source=Source(
+                        subsystem=SourceSubsystem.UVIE,
+                        version=uvie_version,
+                        component="virl/ClaimExtractor",
+                        request_id=str(request_id or getattr(result, "request_id", None))
+                        if (request_id or getattr(result, "request_id", None))
+                        else None,
+                    ),
                     tier=EvidenceTier.INTERPRETED,
                     kind=EvidenceKind.SEMANTIC_CLAIM,
                     observation={"claim": claim, "summary": getattr(result, "summary", "")},
@@ -315,18 +343,25 @@ class EvidenceEnvelope(BaseModel):
                     confidence=Confidence(value=None, meaning="model-inferred, unverified"),
                     verification=Verification(status=VerificationStatus.UNVERIFIED),
                     timing=Timing(duration_ms=getattr(result, "duration_ms", None)),
-                    provenance={"model_id": getattr(result, "model_id", None),
-                                "prompt_version": getattr(result, "prompt_version", None),
-                                "outcome": str(getattr(result, "outcome", ""))},
+                    provenance={
+                        "model_id": getattr(result, "model_id", None),
+                        "prompt_version": getattr(result, "prompt_version", None),
+                        "outcome": str(getattr(result, "outcome", "")),
+                    },
                     limitations=getattr(result, "limitations", []),
                 )
             )
         if not envelopes and getattr(result, "response_present", False):
             envelopes.append(
                 cls(
-                    source=Source(subsystem=SourceSubsystem.UVIE, version=uvie_version,
-                                component="virl/ClaimExtractor",
-                                request_id=str(request_id or getattr(result, "request_id", None)) if (request_id or getattr(result, "request_id", None)) else None),
+                    source=Source(
+                        subsystem=SourceSubsystem.UVIE,
+                        version=uvie_version,
+                        component="virl/ClaimExtractor",
+                        request_id=str(request_id or getattr(result, "request_id", None))
+                        if (request_id or getattr(result, "request_id", None))
+                        else None,
+                    ),
                     tier=EvidenceTier.INTERPRETED,
                     kind=EvidenceKind.SEMANTIC_CLAIM,
                     observation={"summary": getattr(result, "summary", "")},
@@ -335,8 +370,10 @@ class EvidenceEnvelope(BaseModel):
                     confidence=Confidence(value=None, meaning="model-inferred, unverified"),
                     verification=Verification(status=VerificationStatus.UNVERIFIED),
                     timing=Timing(duration_ms=getattr(result, "duration_ms", None)),
-                    provenance={"model_id": getattr(result, "model_id", None),
-                                "outcome": str(getattr(result, "outcome", ""))},
+                    provenance={
+                        "model_id": getattr(result, "model_id", None),
+                        "outcome": str(getattr(result, "outcome", "")),
+                    },
                     limitations=getattr(result, "limitations", []),
                 )
             )
@@ -358,9 +395,14 @@ class EvidenceEnvelope(BaseModel):
         if measurements:
             envelopes.append(
                 cls(
-                    source=Source(subsystem=SourceSubsystem.UVIE, version=uvie_version,
-                                component="image_analysis_service",
-                                request_id=str(request_id or getattr(result, "request_id", None)) if (request_id or getattr(result, "request_id", None)) else None),
+                    source=Source(
+                        subsystem=SourceSubsystem.UVIE,
+                        version=uvie_version,
+                        component="image_analysis_service",
+                        request_id=str(request_id or getattr(result, "request_id", None))
+                        if (request_id or getattr(result, "request_id", None))
+                        else None,
+                    ),
                     tier=EvidenceTier.DETECTED,
                     kind=EvidenceKind.PIXEL,
                     observation={"measurements": measurements},
@@ -383,12 +425,23 @@ class EvidenceEnvelope(BaseModel):
                 tier = EvidenceTier.DERIVED
             envelopes.append(
                 cls(
-                    source=Source(subsystem=SourceSubsystem.UVIE, version=uvie_version,
-                                component="image_analysis_service",
-                                request_id=str(request_id or getattr(result, "request_id", None)) if (request_id or getattr(result, "request_id", None)) else None),
+                    source=Source(
+                        subsystem=SourceSubsystem.UVIE,
+                        version=uvie_version,
+                        component="image_analysis_service",
+                        request_id=str(request_id or getattr(result, "request_id", None))
+                        if (request_id or getattr(result, "request_id", None))
+                        else None,
+                    ),
                     tier=tier,
-                    kind=EvidenceKind.SEMANTIC_CLAIM if tier == EvidenceTier.INTERPRETED else EvidenceKind.OTHER,
-                    observation={"finding": finding if isinstance(finding, dict) else getattr(finding, "__dict__", str(finding))},
+                    kind=EvidenceKind.SEMANTIC_CLAIM
+                    if tier == EvidenceTier.INTERPRETED
+                    else EvidenceKind.OTHER,
+                    observation={
+                        "finding": finding
+                        if isinstance(finding, dict)
+                        else getattr(finding, "__dict__", str(finding))
+                    },
                     asset_id=asset_id,
                     page_ref=page_ref,
                     confidence=Confidence(value=getattr(finding, "confidence", None)),
@@ -399,12 +452,19 @@ class EvidenceEnvelope(BaseModel):
         for ev in getattr(result, "evidence", []) or []:
             envelopes.append(
                 cls(
-                    source=Source(subsystem=SourceSubsystem.UVIE, version=uvie_version,
-                                component="image_analysis_service",
-                                request_id=str(request_id or getattr(result, "request_id", None)) if (request_id or getattr(result, "request_id", None)) else None),
+                    source=Source(
+                        subsystem=SourceSubsystem.UVIE,
+                        version=uvie_version,
+                        component="image_analysis_service",
+                        request_id=str(request_id or getattr(result, "request_id", None))
+                        if (request_id or getattr(result, "request_id", None))
+                        else None,
+                    ),
                     tier=EvidenceTier.DETECTED,
                     kind=EvidenceKind.OTHER,
-                    observation={"evidence": ev if isinstance(ev, dict) else getattr(ev, "__dict__", str(ev))},
+                    observation={
+                        "evidence": ev if isinstance(ev, dict) else getattr(ev, "__dict__", str(ev))
+                    },
                     asset_id=asset_id,
                     page_ref=page_ref,
                     verification=Verification(status=VerificationStatus.UNVERIFIED),

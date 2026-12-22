@@ -5,7 +5,9 @@ base = Path(r"C:\UVIE\uvie\work\bench_16_2")
 for case in ("scanned", "scanned2p"):
     data = json.loads((base / f"{case}.json").read_text(encoding="utf-8"))
     r = data["result"]
-    print(f"== {case}: wall {data['wall_ms']} ms, peak {data['peak_rss_mb']} MB, rss_before {data['rss_before_mb']} MB")
+    print(
+        f"== {case}: wall {data['wall_ms']} ms, peak {data['peak_rss_mb']} MB, rss_before {data['rss_before_mb']} MB"
+    )
     print("   vlm_usage:", r["vlm_usage"])
     for p in r["pages"]:
         print(

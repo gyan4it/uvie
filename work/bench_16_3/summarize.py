@@ -13,8 +13,10 @@ def main() -> int:
     name = sys.argv[1]
     payload = json.loads((HERE / "validation_results" / f"{name}.json").read_text("utf-8"))
     result = payload.get("result") or {}
-    print(f"case={payload['case']} status={payload['status']} wall={payload['wall_ms']} ms "
-          f"peak_rss={payload['peak_rss_mb']} MB")
+    print(
+        f"case={payload['case']} status={payload['status']} wall={payload['wall_ms']} ms "
+        f"peak_rss={payload['peak_rss_mb']} MB"
+    )
     for page in result.get("pages", []):
         vlm = page.get("vlm") or {}
         print(
@@ -34,8 +36,9 @@ def main() -> int:
             )
         text_blocks = page.get("text_blocks") or []
         if text_blocks:
-            print(f"    text_blocks={len(text_blocks)} "
-                  f"first={text_blocks[0].get('text', '')[:80]!r}")
+            print(
+                f"    text_blocks={len(text_blocks)} first={text_blocks[0].get('text', '')[:80]!r}"
+            )
     if "preprocessing_decision" in result:
         print(json.dumps(result, indent=2)[:3000])
     return 0

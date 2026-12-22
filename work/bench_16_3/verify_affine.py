@@ -60,8 +60,7 @@ def main() -> None:
                 np.asarray(reference, dtype=np.int16) - np.asarray(candidate, dtype=np.int16)
             )
             print(
-                f"phi={phi:>6} sign={sign:>2} max_diff={diff.max():>4} "
-                f"mean_diff={diff.mean():.4f}"
+                f"phi={phi:>6} sign={sign:>2} max_diff={diff.max():>4} mean_diff={diff.mean():.4f}"
             )
         _ = ImageChops
 

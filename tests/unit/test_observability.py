@@ -1,4 +1,5 @@
 """Tests for the observability module (Phase 6)."""
+
 from __future__ import annotations
 
 import time
@@ -13,6 +14,7 @@ from uvie.observability.tracing import (
 )
 
 # --- redact_secrets -------------------------------------------------------
+
 
 def test_redact_secrets_redacts_secret_keys():
     data = {"password": "secret123", "name": "test", "api_key": "abc"}  # noqa: S105
@@ -56,6 +58,7 @@ def test_redact_text_empty():
 
 
 # --- TraceContext ---------------------------------------------------------
+
 
 def test_trace_context_defaults():
     ctx = TraceContext()
@@ -117,6 +120,7 @@ def test_trace_context_total_duration():
 
 # --- get_process_memory ---------------------------------------------------
 
+
 def test_get_process_memory():
     mem = get_process_memory()
     assert isinstance(mem, dict)
@@ -128,6 +132,7 @@ def test_get_process_memory():
 
 
 # --- build_diagnostic_report ---------------------------------------------
+
 
 def test_build_diagnostic_report_structure():
     ctx = TraceContext(request_id="req-1", asset_id="asset-1")
@@ -144,6 +149,7 @@ def test_build_diagnostic_report_structure():
 
 def test_build_diagnostic_report_redacts_config():
     from uvie.domain.config import UvieConfig
+
     config = UvieConfig()
     config.security.allowed_input_roots = ["/secret/path"]
     report = build_diagnostic_report(include_config=True, config=config, redact=True)
@@ -160,6 +166,7 @@ def test_build_diagnostic_report_no_trace():
 
 
 # --- format_diagnostic_report --------------------------------------------
+
 
 def test_format_diagnostic_report():
     ctx = TraceContext(request_id="req-1")

@@ -1,4 +1,5 @@
 """Tests for resource_gate (Phase 5)."""
+
 import sys
 from pathlib import Path
 

@@ -1,4 +1,7 @@
-import json, httpx
+import json
+
+import httpx
+
 try:
     r = httpx.get("http://127.0.0.1:11434/api/tags", timeout=10.0)
     print("STATUS", r.status_code)
