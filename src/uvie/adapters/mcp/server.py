@@ -22,7 +22,9 @@ from uvie.adapters.mcp.tools import ToolRegistry
 from uvie.application.color_analysis_service import ColorAnalysisService
 from uvie.application.document_analysis_service import DocumentAnalysisService
 from uvie.application.image_analysis_service import ImageAnalysisService
+from uvie.application.pdf_analysis_service import PDFAnalysisService
 from uvie.application.video_analysis_service import VideoAnalysisService
+from uvie.application.visual_reasoning_service import VisualReasoningOrchestrator
 
 logger = logging.getLogger(__name__)
 
@@ -37,14 +39,19 @@ class UvieMCPServer:
         document_service: DocumentAnalysisService,
         allowed_roots: list[str],
         video_service: VideoAnalysisService | None = None,
+        orchestrator: VisualReasoningOrchestrator | None = None,
+        pdf_service: PDFAnalysisService | None = None,
     ) -> None:
         self._server = Server("uvie")
+        self._orchestrator = orchestrator
         self._registry = ToolRegistry(
             image_service=image_service,
             color_service=color_service,
             document_service=document_service,
             allowed_roots=allowed_roots,
             video_service=video_service,
+            orchestrator=orchestrator,
+            pdf_service=pdf_service,
         )
         self._register_handlers()
 
@@ -90,10 +97,7 @@ def build_default_server() -> UvieMCPServer:
     import os
     from pathlib import Path
 
-    from uvie.adapters.models.ollama_adapter import OllamaAdapter
     from uvie.application.config_loader import load_config
-    from uvie.application.image_analysis_service import ImageAnalysisService
-    from uvie.application.result_normalizer import DefaultResultNormalizer
 
     config_path = None
     for candidate in [
@@ -106,50 +110,16 @@ def build_default_server() -> UvieMCPServer:
             break
     config = load_config(config_path)
 
-    from uvie.application.routing import PolicyTaskRouter, RoutingPolicy
+    # Phase C1.2: shared dependency construction with the REST application so
+    # both transports use the same service graph and one canonical orchestrator.
+    from uvie.application.default_dependencies import build_default_dependencies
 
-    adapter = OllamaAdapter(
-        base_url=str(config.models.ollama.base_url),
-        model_id=str(config.models.ollama.model_id),
-        timeout_seconds=int(config.models.ollama.timeout_seconds),
-        max_input_dimension=int(config.vision.default_max_dimension),
-    )
-    router = PolicyTaskRouter(
-        {"ollama": adapter},
-        RoutingPolicy(
-            task_to_adapter={
-                "image.analyze": "ollama",
-                "visual_question": "ollama",
-                "image.layout": "ollama",
-            }
-        ),
-    )
-    normalizer = DefaultResultNormalizer()
-    cache = None
-    if config.processing.cache_enabled:
-        from uvie.application.cache import CacheManager
-
-        cache_root = (
-            Path(config.processing.cache_dir).expanduser()
-            if config.processing.cache_dir
-            else Path.home() / ".uvie" / "vlm_cache"
-        )
-        cache = CacheManager(cache_root)
-    image_service = ImageAnalysisService(router, normalizer, {"ollama": adapter}, cache=cache)
-
-    from uvie.intelligence.cv import PillowColorAnalyzer
-    from uvie.intelligence.ocr.tesseract_adapter import TesseractOCRAdapter
-
-    color_service = ColorAnalysisService(PillowColorAnalyzer())
-    # Phase 16.3: quality-gated preprocessing. It is a no-op on images whose
-    # measured quality is already readable and falls back to the untouched
-    # source on failure, so the default OCR contract is unchanged.
-    document_service = DocumentAnalysisService(TesseractOCRAdapter(preprocess="adaptive"))
-
-    from uvie.application.video_analysis_service import VideoAnalysisService
-    from uvie.intelligence.video import OpenCVVideoProcessor
-
-    video_service = VideoAnalysisService(OpenCVVideoProcessor())
+    deps = build_default_dependencies(config)
+    image_service = deps.image_service
+    color_service = deps.color_service
+    document_service = deps.document_service
+    video_service = deps.video_service
+    orchestrator = deps.orchestrator
 
     allowed_roots = list(config.security.allowed_input_roots) or []
     # Merge explicitly registered project roots (Phase 14 state file).
@@ -184,6 +154,8 @@ def build_default_server() -> UvieMCPServer:
         document_service=document_service,
         allowed_roots=allowed_roots,
         video_service=video_service,
+        orchestrator=orchestrator,
+        pdf_service=deps.pdf_service,
     )
 
 

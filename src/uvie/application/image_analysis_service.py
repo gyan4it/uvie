@@ -6,19 +6,32 @@ normalisation. Business logic lives here; vendor SDKs stay in adapters.
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
+import time
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from uvie.application.cache import CacheManager
+from uvie.application.provenance_capture import (
+    asset_source_hash,
+    bind_diagnostics,
+    build_provenance,
+    current_diagnostics,
+    diagnostics_provenance_fields,
+    without_provenance,
+)
 from uvie.domain.errors import ADAPTER_UNAVAILABLE, MODEL_NOT_CONFIGURED, lookup_error
+from uvie.domain.evidence_envelope import ProvenanceRecord
 from uvie.domain.models import (
     AnalysisRequest,
     AnalysisResult,
     MediaAsset,
     ModelObservation,
 )
+from uvie.domain.perception import Provenance
 from uvie.domain.ports import (
     ResultNormalizer,
     TaskRouter,
@@ -69,7 +82,19 @@ class ImageAnalysisService:
         # No JobQueue / PDF lifecycle wiring is added here.
         self._cache = cache
 
-    def analyze(self, request: AnalysisRequest, asset: MediaAsset) -> AnalysisResult:
+    def analyze(
+        self,
+        request: AnalysisRequest,
+        asset: MediaAsset,
+        *,
+        parent_evidence_ids: Iterable[Any] | None = None,
+    ) -> AnalysisResult:
+        """Analyse one asset and attach real domain provenance to the result.
+
+        ``parent_evidence_ids`` is additive and optional: when the caller holds
+        genuine parent evidence (for example a sampled video frame's source),
+        those identities are preserved; otherwise no parent is invented.
+        """
         if not self._task_router.supports(str(request.task)):
             raise ModelNotConfiguredError(str(request.task))
 
@@ -95,12 +120,16 @@ class ImageAnalysisService:
                 observation = ModelObservation(
                     summary=f"Layout analysis: {layout_result.get('region_count', 0)} regions",
                     findings=findings,
-                    measurements=layout_result,
+                    measurements=without_provenance(layout_result),
                     limitations=[],
                     model_id="opencv",
                     runtime="local",
                 )
-                return self._result_normalizer.normalize(request, observation)
+                normalized = self._result_normalizer.normalize(request, observation)
+                return self._attach_provenance(
+                    normalized,
+                    self._layout_provenance(layout_result, asset, parent_evidence_ids),
+                )
             except Exception:  # noqa: S110 - optional layout path; fall through to adapter
                 pass
 
@@ -109,15 +138,46 @@ class ImageAnalysisService:
         if adapter is None:
             raise AdapterUnavailableError(adapter_name, "not registered")
 
-        cache_key = self._cache_key(adapter_name, adapter, request, asset)
+        # Real content hash, computed once and shared by the cache key and
+        # provenance (never re-read, never invented).
+        digest = self._asset_digest(asset)
+        identity: Any = self._adapter_identity(adapter) if self._cache is not None else None
+        cache_key = self._cache_key(adapter_name, adapter, request, asset, asset_digest=digest)
         if cache_key is not None and self._cache is not None:
+            started = time.perf_counter()
             cached = self._cache.get(cache_key)
             if cached is not None:
                 cached_observation = self._observation_from_cache(cached)
                 if cached_observation is not None:
-                    return self._result_normalizer.normalize(request, cached_observation)
+                    normalized = self._result_normalizer.normalize(request, cached_observation)
+                    return self._attach_provenance(
+                        normalized,
+                        build_provenance(
+                            engine="uvie",
+                            method="vlm_image_analysis",
+                            adapter=adapter_name,
+                            model_id=cached_observation.model_id or None,
+                            model_digest=self._identity_digest(identity),
+                            source_hash=digest,
+                            duration_ms=(time.perf_counter() - started) * 1000,
+                            parent_evidence_ids=parent_evidence_ids,
+                            transformation_history=["observation_loaded_from_vlm_cache"],
+                        ),
+                    )
 
-        observation = adapter.analyze_image(asset, request.question or "", request.options or {})
+        # One inference call only. C1.3 VIRL diagnostics emitted by the reliable
+        # adapter during this call are captured in this context; no second call
+        # is made for provenance.
+        reset_diagnostics = bind_diagnostics()
+        started = time.perf_counter()
+        try:
+            observation = adapter.analyze_image(
+                asset, request.question or "", request.options or {}
+            )
+            wall_ms = (time.perf_counter() - started) * 1000
+            diagnostics = current_diagnostics()
+        finally:
+            reset_diagnostics()
 
         if cache_key is not None and self._cache is not None:
             payload = self._observation_to_cache(observation)
@@ -127,7 +187,77 @@ class ImageAnalysisService:
                 except OSError:
                     pass
 
-        return self._result_normalizer.normalize(request, observation)
+        diag_fields = diagnostics_provenance_fields(diagnostics)
+        normalized = self._result_normalizer.normalize(request, observation)
+        return self._attach_provenance(
+            normalized,
+            build_provenance(
+                engine="uvie",
+                method="vlm_image_analysis",
+                adapter=adapter_name,
+                model_id=observation.model_id or diag_fields.get("model_id"),
+                model_digest=self._identity_digest(identity),
+                source_hash=digest or asset_source_hash(asset),
+                duration_ms=diag_fields.get("duration_ms", wall_ms),
+                parent_evidence_ids=parent_evidence_ids,
+            ),
+        )
+
+    # ---- C1.4 provenance helpers -------------------------------------------
+
+    @staticmethod
+    def _attach_provenance(result: AnalysisResult, provenance: Provenance) -> AnalysisResult:
+        """Attach provenance only to genuine ``AnalysisResult`` instances.
+
+        A custom ``ResultNormalizer`` may return another object type; its
+        contract is preserved unchanged instead of failing in
+        ``dataclasses.replace``.
+        """
+        if isinstance(result, AnalysisResult):
+            return dataclasses.replace(result, provenance=provenance)
+        return result
+
+    @staticmethod
+    def _identity_digest(identity: Any) -> str | None:
+        """Real model digest from the adapter's own identity, if it exposed one."""
+        if isinstance(identity, dict):
+            digest = identity.get("model_digest")
+            return str(digest) if digest else None
+        return None
+
+    @staticmethod
+    def _layout_provenance(
+        layout_result: dict[str, Any],
+        asset: MediaAsset,
+        parent_evidence_ids: Iterable[Any] | None,
+    ) -> Provenance:
+        """Reuse the layout service's own typed provenance when available."""
+        record = layout_result.get("provenance")
+        if isinstance(record, dict):
+            try:
+                prov = cast(
+                    Provenance, ProvenanceRecord.model_validate(record).to_domain_provenance()
+                )
+                return dataclasses.replace(
+                    prov,
+                    parent_evidence_ids=[
+                        *dict.fromkeys(
+                            [
+                                *prov.parent_evidence_ids,
+                                *[str(p) for p in parent_evidence_ids or ()],
+                            ]
+                        )
+                    ],
+                )
+            except Exception:  # noqa: BLE001, S110 - fall back to direct construction
+                pass
+        return build_provenance(
+            engine="opencv",
+            method="layout_analysis",
+            model_id="opencv",
+            source_hash=asset.sha256,
+            parent_evidence_ids=parent_evidence_ids,
+        )
 
     # ---- VLM result cache -------------------------------------------------
 
@@ -172,6 +302,8 @@ class ImageAnalysisService:
         adapter: VisionModelAdapter,
         request: AnalysisRequest,
         asset: MediaAsset,
+        *,
+        asset_digest: str | None = None,
     ) -> str | None:
         """Fingerprint every input that can change the VLM answer.
 
@@ -182,7 +314,7 @@ class ImageAnalysisService:
         """
         if self._cache is None:
             return None
-        digest = self._asset_digest(asset)
+        digest = asset_digest if asset_digest is not None else self._asset_digest(asset)
         if digest is None:
             return None
         payload = {

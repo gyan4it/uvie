@@ -7,7 +7,9 @@ from .schemas import (
     AnalyzeLayoutRequest,
     AnalyzeVideoRequest,
     ExtractColorsRequest,
+    PerceiveRequest,
     ReadDocumentRequest,
+    VisualQuestionRequest,
 )
 from .server import serve
 
@@ -20,5 +22,7 @@ __all__ = [
     "AnalyzeLayoutRequest",
     "AnalyzeVideoRequest",
     "ExtractColorsRequest",
+    "PerceiveRequest",
     "ReadDocumentRequest",
+    "VisualQuestionRequest",
 ]

@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
+
+if TYPE_CHECKING:
+    from uvie.domain.perception import Provenance
 
 from .enums import CoordinateSpace, MediaType, SourceType, Status, Task
 
@@ -60,6 +63,12 @@ class Finding:
     confidence: float | None = None
     evidence_refs: list[UUID] = field(default_factory=list)
     attributes: dict[str, Any] = field(default_factory=dict)
+    parent_evidence_ids: list[str] = field(default_factory=list)
+
+    @property
+    def str_id(self) -> str:
+        """String representation of finding_id for serialization and cross-referencing."""
+        return str(self.finding_id)
 
 
 @dataclass(frozen=True)
@@ -72,6 +81,12 @@ class Evidence:
     text_excerpt: str | None = None
     method: str | None = None
     limitations: list[str] = field(default_factory=list)
+    parent_evidence_ids: list[str] = field(default_factory=list)
+
+    @property
+    def str_id(self) -> str:
+        """String representation of evidence_id for serialization and cross-referencing."""
+        return str(self.evidence_id)
 
 
 @dataclass(frozen=True)
@@ -96,6 +111,8 @@ class AnalysisResult:
     limitations: list[str] = field(default_factory=list)
     model: ModelMetadata | None = None
     timing_ms: dict[str, int] = field(default_factory=dict)
+    # C1.4 additive domain provenance; None when not captured.
+    provenance: Provenance | None = None
 
 
 @dataclass(frozen=True)

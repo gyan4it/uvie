@@ -25,10 +25,17 @@ class SourceType(StrEnum):
     OCR = "ocr"
     METADATA = "metadata"
     VIDEO_SAMPLER = "video_sampler"
+    UNKNOWN = "unknown"
 
 
 class Status(StrEnum):
+    PENDING = "pending"
+    RUNNING = "running"
     COMPLETED = "completed"
+    PARTIAL = "partial"
+    SKIPPED = "skipped"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
     ERROR = "error"
 
 
@@ -36,6 +43,8 @@ class CoordinateSpace(StrEnum):
     PIXEL = "pixel"
     NORMALISED = "normalised"
     CROP_RELATIVE = "crop_relative"
+    # C1.5: native PDF text/geometry uses PDF points, distinct from raster pixels.
+    PDF_POINTS = "pdf_points"
 
 
 class EvidenceStatus(StrEnum):
@@ -45,3 +54,22 @@ class EvidenceStatus(StrEnum):
     CROSS_VALIDATED = "cross_validated"
     UNVERIFIED = "unverified"
     CONTRADICTED = "contradicted"
+
+
+class EvidenceRelationType(StrEnum):
+    """Typed relationship between evidence nodes."""
+
+    SUPPORTS = "supports"
+    CONTRADICTS = "contradicts"
+    DERIVED_FROM = "derived_from"
+    CORROBORATES = "corroborates"
+    LOCATED_IN = "located_in"
+    SAME_AS = "same_as"
+
+
+class ValidationSeverity(StrEnum):
+    """Severity of a validation violation."""
+
+    ERROR = "error"
+    WARNING = "warning"
+    INFO = "info"

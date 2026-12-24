@@ -1,4 +1,4 @@
-"""Versioned evidence envelope — unified contract across UVIE and LiGeo.
+"""Versioned evidence envelope â€” unified contract across UVIE and LiGeo.
 
 This module defines the canonical evidence envelope that bridges UVIE's
 existing evidence types (FusedEvidence, InferenceResult, AnalysisResult,
@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field
 
 
 class EvidenceTier(StrEnum):
-    """Evidence tier — must not be treated as interchangeable."""
+    """Evidence tier â€” must not be treated as interchangeable."""
 
     DETECTED = "DETECTED"
     DERIVED = "DERIVED"
@@ -79,7 +79,7 @@ class EvidenceKind(StrEnum):
 
 
 class Confidence(BaseModel):
-    """Confidence descriptor — not comparable across sensors unless calibrated."""
+    """Confidence descriptor â€” not comparable across sensors unless calibrated."""
 
     value: float | None = Field(
         None, ge=0.0, le=1.0, description="0-1 confidence band, or null if not provided"
@@ -121,6 +121,92 @@ class PageRef(BaseModel):
     asset_id: str | None = None
 
 
+class ProvenanceRecord(BaseModel):
+    """Typed provenance for cross-subsystem evidence exchange.
+
+    Derived from domain Provenance. Domain Provenance remains authoritative.
+    This is the typed replacement for the untyped provenance dict field.
+    """
+
+    engine: str = "unknown"
+    method: str = "unknown"
+    model_id: str | None = None
+    model_digest: str | None = None
+    adapter: str | None = None
+    coordinate_space: str = "pixel"
+    source_hash: str | None = None
+    timestamp: str | None = None
+    duration_ms: float | None = None
+    preprocessing: list[str] = Field(default_factory=list)
+    parent_evidence_ids: list[str] = Field(default_factory=list)
+    transformation_history: list[str] = Field(default_factory=list)
+
+    @classmethod
+    def from_domain_provenance(cls, prov: Any) -> ProvenanceRecord:
+        """Create from a domain Provenance dataclass."""
+        ts = getattr(prov, "timestamp", None)
+        if hasattr(ts, "isoformat"):
+            ts_str = ts.isoformat()  # type: ignore[union-attr]
+        else:
+            ts_str = str(ts) if ts else None
+        cs = getattr(prov, "coordinate_space", None)
+        if hasattr(cs, "value"):
+            cs_str = cs.value  # type: ignore[union-attr]
+        else:
+            cs_str = str(cs) if cs else "pixel"
+        return cls(
+            engine=getattr(prov, "engine", "unknown") or "unknown",
+            method=getattr(prov, "method", "unknown") or "unknown",
+            model_id=getattr(prov, "model_id", None),
+            model_digest=getattr(prov, "model_digest", None),
+            adapter=getattr(prov, "adapter", None),
+            coordinate_space=cs_str,
+            source_hash=getattr(prov, "source_hash", None),
+            timestamp=ts_str,
+            duration_ms=getattr(prov, "duration_ms", None),
+            preprocessing=list(getattr(prov, "preprocessing", []) or []),
+            parent_evidence_ids=list(getattr(prov, "parent_evidence_ids", []) or []),
+            transformation_history=list(getattr(prov, "transformation_history", []) or []),
+        )
+
+    def to_domain_provenance(self) -> Any:
+        """Convert to domain Provenance dataclass."""
+        from uvie.domain.enums import CoordinateSpace
+        from uvie.domain.perception import Provenance
+
+        try:
+            cs = CoordinateSpace(self.coordinate_space)
+        except ValueError:
+            cs = CoordinateSpace.PIXEL
+        ts = None
+        if self.timestamp:
+            from datetime import datetime
+
+            try:
+                ts = datetime.fromisoformat(self.timestamp)
+            except (ValueError, TypeError):
+                ts = None
+        if ts is None:
+            from datetime import UTC
+            from datetime import datetime as dt
+
+            ts = dt.now(UTC)
+        return Provenance(
+            engine=self.engine,
+            method=self.method,
+            model_id=self.model_id,
+            coordinate_space=cs,
+            source_hash=self.source_hash,
+            timestamp=ts,
+            preprocessing=list(self.preprocessing),
+            model_digest=self.model_digest,
+            adapter=self.adapter,
+            duration_ms=self.duration_ms,
+            parent_evidence_ids=list(self.parent_evidence_ids),
+            transformation_history=list(self.transformation_history),
+        )
+
+
 class EvidenceEnvelope(BaseModel):
     """Canonical versioned evidence envelope.
 
@@ -145,6 +231,7 @@ class EvidenceEnvelope(BaseModel):
     timing: Timing = Field(default_factory=Timing)
     timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     provenance: dict[str, Any] = Field(default_factory=dict)
+    provenance_record: ProvenanceRecord | None = None
     limitations: list[str] = Field(default_factory=list)
     raw_subsystem_payload: dict[str, Any] | None = Field(
         None, description="Original subsystem payload, preserved for provenance"

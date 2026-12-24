@@ -52,6 +52,24 @@ class AnalyzeVideoRequest(BaseModel):
     fps: float = Field(1.0, gt=0, description="Requested sampling rate in frames per second.")
 
 
+class PerceiveRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    source: str = Field(description="Local path to the image file to perceive.")
+    question: str | None = Field(
+        None, description="Optional natural-language question guiding perception."
+    )
+
+
+class VisualQuestionRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    source: str = Field(description="Local path to the image or video file.")
+    question: str = Field(
+        ..., min_length=1, description="Non-empty natural-language question about the asset."
+    )
+
+
 class ErrorDetail(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -75,4 +93,6 @@ ExtractColorsResponse = dict[str, Any]
 ReadDocumentResponse = dict[str, Any]
 AnalyzeLayoutResponse = dict[str, Any]
 AnalyzeVideoResponse = dict[str, Any]
+PerceiveResponse = dict[str, Any]
+VisualQuestionResponse = dict[str, Any]
 HealthResponse = dict[str, Any]
