@@ -13,14 +13,19 @@
 ## Package
 
 - Package filename: `uvie-2.2.1-windows-portable.zip`
-- Package size: 679,764 bytes
-- Staged directory size: 1,677,383 bytes
-- Staged file count: 327
+- Package size: 712,123 bytes
+- Staged directory size: 1,768,152 bytes
+- Staged file count: 342
 - Staged directory count: 65
-- ZIP entry count: 332
+- ZIP entry count: 347
 - ZIP integrity: PASS (`testzip()` returned `None`)
-- SHA-256: `676f715a375ac7c2109a10d09dd5b39f4c47ac9b1a291f1501c95cdb4867668c`
+- SHA-256: `e9fd06db02249a12faf5dbb4b72f05362d711bf9c0eee36aa2d7cd47f973bbde`
 - Unsafe archive paths: none
+- Build source commit: `7498aa255100656e0ad2c875e3af44ddec9fbd26`
+- Build source provenance: VERIFIED for the D12 candidate
+- Preserved release candidate: `C:\UVIE_RELEASES\UVIE_2.2.1_RC1\uvie-2.2.1-windows-portable.zip`
+- Preserved candidate SHA-256: `e9fd06db02249a12faf5dbb4b72f05362d711bf9c0eee36aa2d7cd47f973bbde`
+- Existing previous ZIP (`dist\uvie-2.2.1-windows-portable.zip`, SHA-256 `676f715a375ac7c2109a10d09dd5b39f4c47ac9b1a291f1501c95cdb4867668c`) remains a STALE CANDIDATE
 - Existing artifact status: STALE CANDIDATE (built before version reconciliation; embedded `pyproject.toml` still reports `0.1.0`)
 
 ## Python compatibility

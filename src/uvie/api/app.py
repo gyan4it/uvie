@@ -61,7 +61,7 @@ def create_app(
     app = FastAPI(
         title="UVIE",
         description="Universal Vision Intelligence Engine - local-first visual-intelligence service.",
-        version="2.2.1",
+        version="2.2.2",
         lifespan=lifespan,
     )
 

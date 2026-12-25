@@ -1,6 +1,6 @@
 # UVIE Model / Runtime / Licence Manifest
 
-Version: 2.2.1
+Version: 2.2.2
 Status: Release candidate
 Date: 2026-10-30
 

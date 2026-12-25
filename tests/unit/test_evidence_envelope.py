@@ -34,7 +34,7 @@ from uvie.domain.models import AnalysisResult, Evidence, Finding
 
 def test_minimal_envelope_requires_source_and_tier():
     env = EvidenceEnvelope(
-        source=Source(subsystem="uvie", version="2.2.1", component="test"),
+        source=Source(subsystem="uvie", version="2.2.2", component="test"),
         tier=EvidenceTier.DETECTED,
     )
     assert env.schema_version == "1.0.0"
@@ -62,7 +62,7 @@ def test_confidence_bounds():
 
 def test_envelope_serializes_to_json():
     env = EvidenceEnvelope(
-        source=Source(subsystem="uvie", version="2.2.1", component="test"),
+        source=Source(subsystem="uvie", version="2.2.2", component="test"),
         tier=EvidenceTier.DETECTED,
         kind=EvidenceKind.PIXEL,
         observation={"width": 100, "height": 200},
@@ -91,7 +91,7 @@ def test_extra_fields_ignored():
 
 def test_from_uvie_evidence():
     env = EvidenceEnvelope.from_uvie_evidence(
-        subsystem_version="2.2.1",
+        subsystem_version="2.2.2",
         component="image_analysis_service",
         tier=EvidenceTier.DETECTED,
         kind=EvidenceKind.PIXEL,
@@ -102,7 +102,7 @@ def test_from_uvie_evidence():
         limitations=["limit1"],
     )
     assert env.source.subsystem == SourceSubsystem.UVIE
-    assert env.source.version == "2.2.1"
+    assert env.source.version == "2.2.2"
     assert env.tier == EvidenceTier.DETECTED
     assert env.observation["width"] == 100
     assert env.confidence.value == 0.95
@@ -178,7 +178,7 @@ def test_from_uvie_inference_result_with_claims():
         limitations=["low confidence"],
     )
     envelopes = EvidenceEnvelope.from_uvie_inference_result(
-        uvie_version="2.2.1", result=result, asset_id="asset-1"
+        uvie_version="2.2.2", result=result, asset_id="asset-1"
     )
     assert len(envelopes) == 1
     env = envelopes[0]
@@ -199,7 +199,7 @@ def test_from_uvie_inference_result_no_claims():
         response_present=False,
         model_id="qwen2.5vl:3b",
     )
-    envelopes = EvidenceEnvelope.from_uvie_inference_result(uvie_version="2.2.1", result=result)
+    envelopes = EvidenceEnvelope.from_uvie_inference_result(uvie_version="2.2.2", result=result)
     assert envelopes == []  # no claims, no response → no envelopes
 
 
@@ -212,7 +212,7 @@ def test_from_uvie_inference_result_response_without_claims():
         response_present=True,
         model_id="qwen2.5vl:3b",
     )
-    envelopes = EvidenceEnvelope.from_uvie_inference_result(uvie_version="2.2.1", result=result)
+    envelopes = EvidenceEnvelope.from_uvie_inference_result(uvie_version="2.2.2", result=result)
     assert len(envelopes) == 1
     assert envelopes[0].observation["summary"] == "A description without structured claims"
 
@@ -240,7 +240,7 @@ def test_from_uvie_analysis_result():
         limitations=["test limitation"],
     )
     envelopes = EvidenceEnvelope.from_uvie_analysis_result(
-        uvie_version="2.2.1", result=result, asset_id="asset-1"
+        uvie_version="2.2.2", result=result, asset_id="asset-1"
     )
     # 1 measurement + 1 finding + 1 evidence = 3 envelopes
     assert len(envelopes) == 3
@@ -265,7 +265,7 @@ def test_from_uvie_analysis_result():
 
 def test_to_vir_export():
     env = EvidenceEnvelope(
-        source=Source(subsystem="uvie", version="2.2.1", component="test"),
+        source=Source(subsystem="uvie", version="2.2.2", component="test"),
         tier=EvidenceTier.DETECTED,
         kind=EvidenceKind.PIXEL,
         observation={"width": 100},

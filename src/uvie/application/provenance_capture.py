@@ -339,7 +339,7 @@ def envelope_for_provenance(
     authoritative and the envelope is never used as an application transport.
     """
     envelope = EvidenceEnvelope.from_uvie_evidence(
-        subsystem_version="2.2.1",
+        subsystem_version="2.2.2",
         component=component,
         tier=tier,
         kind=kind,

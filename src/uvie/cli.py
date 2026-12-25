@@ -41,7 +41,7 @@ def _uvie_version() -> str:
     try:
         return version("uvie")
     except PackageNotFoundError:
-        return "2.2.1"
+        return "2.2.2"
 
 
 def _load_project_roots() -> list[str]:
