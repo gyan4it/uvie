@@ -1,6 +1,6 @@
 # UVIE Release Notes
 
-Version: 0.1.0 (pre-release baseline)
+Version: 2.2.1 (pre-release baseline)
 Date: 2026-10-30
 
 ## 1. About this release

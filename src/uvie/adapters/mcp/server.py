@@ -22,6 +22,7 @@ from uvie.adapters.mcp.tools import ToolRegistry
 from uvie.application.color_analysis_service import ColorAnalysisService
 from uvie.application.document_analysis_service import DocumentAnalysisService
 from uvie.application.image_analysis_service import ImageAnalysisService
+from uvie.application.ollama_model_service import OllamaModelService
 from uvie.application.pdf_analysis_service import PDFAnalysisService
 from uvie.application.video_analysis_service import VideoAnalysisService
 from uvie.application.visual_reasoning_service import VisualReasoningOrchestrator
@@ -41,9 +42,11 @@ class UvieMCPServer:
         video_service: VideoAnalysisService | None = None,
         orchestrator: VisualReasoningOrchestrator | None = None,
         pdf_service: PDFAnalysisService | None = None,
+        ollama_service: OllamaModelService | None = None,
     ) -> None:
         self._server = Server("uvie")
         self._orchestrator = orchestrator
+        self._ollama_service = ollama_service
         self._registry = ToolRegistry(
             image_service=image_service,
             color_service=color_service,
@@ -85,6 +88,14 @@ class UvieMCPServer:
             write_stream,
             self.create_initialization_options(),
         )
+
+    def close(self) -> None:
+        service = getattr(self, "_ollama_service", None)
+        if service is not None:
+            try:
+                service.close()
+            except Exception:  # noqa: BLE001, S110
+                pass
 
 
 def build_default_server() -> UvieMCPServer:
@@ -156,13 +167,17 @@ def build_default_server() -> UvieMCPServer:
         video_service=video_service,
         orchestrator=orchestrator,
         pdf_service=deps.pdf_service,
+        ollama_service=deps.ollama_service,
     )
 
 
 async def _amain() -> None:
     server = build_default_server()
-    async with stdio_server() as (read_stream, write_stream):
-        await server.run(read_stream, write_stream)
+    try:
+        async with stdio_server() as (read_stream, write_stream):
+            await server.run(read_stream, write_stream)
+    finally:
+        server.close()
 
 
 def main() -> None:

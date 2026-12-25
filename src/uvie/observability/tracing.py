@@ -117,7 +117,7 @@ class TraceContext:
     page_id: str | None = None
     job_id: str | None = None
     subsystem: str = "uvie"
-    subsystem_version: str = "0.1.0"
+    subsystem_version: str = "2.2.1"
     stage_timings: list[StageTiming] = field(default_factory=list)
     started_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 

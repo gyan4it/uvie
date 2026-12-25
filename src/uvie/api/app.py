@@ -7,6 +7,9 @@ or with fakes for testing / offline use.
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from uvie.adapters.mcp.tools import ToolRegistry
@@ -15,6 +18,7 @@ from uvie.application.color_analysis_service import ColorAnalysisService
 from uvie.application.document_analysis_service import DocumentAnalysisService
 from uvie.application.image_analysis_service import ImageAnalysisService
 from uvie.application.layout_analysis_service import LayoutAnalysisService
+from uvie.application.ollama_model_service import OllamaModelService
 from uvie.application.pdf_analysis_service import PDFAnalysisService
 from uvie.application.video_analysis_service import VideoAnalysisService
 from uvie.application.visual_reasoning_service import VisualReasoningOrchestrator
@@ -40,12 +44,25 @@ def create_app(
     allowed_roots: list[str] | None = None,
     orchestrator: VisualReasoningOrchestrator | None = None,
     pdf_service: PDFAnalysisService | None = None,
+    ollama_service: OllamaModelService | None = None,
 ) -> FastAPI:
     """Create the UVIE FastAPI application with all routes registered."""
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        yield
+        service = getattr(application.state, "ollama_service", None)
+        if service is not None:
+            try:
+                service.close()
+            except Exception:  # noqa: BLE001, S110
+                pass
+
     app = FastAPI(
         title="UVIE",
         description="Universal Vision Intelligence Engine - local-first visual-intelligence service.",
-        version="0.1.0",
+        version="2.2.1",
+        lifespan=lifespan,
     )
 
     roots = list(allowed_roots or config.security.allowed_input_roots)
@@ -77,6 +94,7 @@ def create_app(
     app.state.orchestrator = orchestrator
     # C1.5: optional shared PDF service; no REST PDF route is added.
     app.state.pdf_service = pdf_service
+    app.state.ollama_service = ollama_service
     app.state.tool_registry = ToolRegistry(
         image_service=image_service,
         color_service=color_service,
@@ -116,4 +134,5 @@ def create_default_app(config: UvieConfig | None = None) -> FastAPI:
         allowed_roots=config.security.allowed_input_roots,
         orchestrator=deps.orchestrator,
         pdf_service=deps.pdf_service,
+        ollama_service=deps.ollama_service,
     )

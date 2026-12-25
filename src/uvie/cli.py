@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import sys
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,14 @@ def _print(data: Any, *, as_json: bool) -> None:
                 print(item)
         else:
             print(data)
+
+
+def _uvie_version() -> str:
+    """Return the installed UVIE version without hardcoding it."""
+    try:
+        return version("uvie")
+    except PackageNotFoundError:
+        return "2.2.1"
 
 
 def _load_project_roots() -> list[str]:
@@ -85,13 +94,25 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         results["tesseract"] = f"unavailable: {exc}"
     # Ollama
     try:
-        import httpx
+        from uvie.application.ollama_model_service import OllamaModelService
 
-        base = config.models.ollama.base_url
-        r = httpx.get(f"{base}/api/tags", timeout=5.0)
-        results["ollama"] = "reachable" if r.status_code == 200 else f"http {r.status_code}"
+        service = OllamaModelService(
+            base_url=config.models.ollama.base_url,
+            vision_model_id=config.models.ollama.model_id,
+            text_model_id=config.models.ollama.text_model_id,
+            timeout_seconds=config.models.ollama.timeout_seconds,
+            connection_timeout_seconds=min(config.models.ollama.connection_timeout_seconds, 5),
+            vision_capability=config.models.ollama.vision_capability,
+        )
+        status = service.probe()
+        service.close()
+        results["ollama"] = status.status
+        results["ollama_model"] = status.model_id
+        results["ollama_model_available"] = status.model_available
+        results["ollama_vision_capability"] = status.vision_capability
+        results["ollama_message"] = status.message
     except Exception as exc:  # noqa: BLE001
-        results["ollama"] = f"unreachable: {exc}"
+        results["ollama"] = f"error: {type(exc).__name__}"
     # Path check (validate one root)
     try:
         if config.security.allowed_input_roots:
@@ -313,6 +334,11 @@ def cmd_job(args: argparse.Namespace) -> int:
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="uvie", description="UVIE perception CLI")
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"uvie {_uvie_version()}",
+    )
     parser.add_argument("--config", default=None, help="Path to YAML config file.")
     parser.add_argument("--json", action="store_true", help="Output as JSON.")
     sub = parser.add_subparsers(dest="command")

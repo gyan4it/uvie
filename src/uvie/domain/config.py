@@ -6,7 +6,9 @@ Domain configuration schema. The loader lives in
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Any
+
+from pydantic import BaseModel, Field, field_validator
 
 
 class ServiceConfig(BaseModel):
@@ -53,8 +55,28 @@ class ProcessingConfig(BaseModel):
 class OllamaConfig(BaseModel):
     base_url: str = Field("http://127.0.0.1:11434")
     model_id: str = Field("CONFIGURE_AFTER_BENCHMARK")
+    text_model_id: str = Field("CONFIGURE_AFTER_BENCHMARK")
     timeout_seconds: int = Field(180, gt=0)
+    connection_timeout_seconds: int = Field(10, ge=1)
     retries: int = Field(1, ge=0)
+    vision_capability: str = Field("unknown")
+    request_options: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("base_url")
+    @classmethod
+    def _validate_base_url(cls, value: str) -> str:
+        value = value.strip().rstrip("/")
+        if not value.startswith(("http://", "https://")):
+            raise ValueError("Ollama base URL must use http:// or https://.")
+        return value
+
+    @field_validator("vision_capability")
+    @classmethod
+    def _validate_vision_capability(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in ("unknown", "supported", "unsupported"):
+            raise ValueError("vision_capability must be unknown, supported, or unsupported.")
+        return value
 
 
 class ModelsConfig(BaseModel):

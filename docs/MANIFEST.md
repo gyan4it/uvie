@@ -1,7 +1,7 @@
 # UVIE Model / Runtime / Licence Manifest
 
-Version: 0.1.0
-Status: Pre-release baseline
+Version: 2.2.1
+Status: Release candidate
 Date: 2026-10-30
 
 ## 1. Models

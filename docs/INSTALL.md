@@ -1,6 +1,6 @@
 # UVIE Installation Guide
 
-Version: 0.1.0
+Version: 2.2.1
 Platform: Windows 11 (development target)
 
 ## 1. Prerequisites

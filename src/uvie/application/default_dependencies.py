@@ -22,6 +22,7 @@ from uvie.application.inference_reliability import (
     ReliableVisionAdapter,
 )
 from uvie.application.layout_analysis_service import LayoutAnalysisService
+from uvie.application.ollama_model_service import OllamaModelService
 from uvie.application.pdf_analysis_service import PDFAnalysisService
 from uvie.application.provenance_capture import diagnostics_callback
 from uvie.application.result_normalizer import DefaultResultNormalizer
@@ -54,17 +55,33 @@ class DefaultDependencies:
     video_service: VideoAnalysisService
     orchestrator: DefaultVisualReasoningOrchestrator
     pdf_service: PDFAnalysisService
+    ollama_service: OllamaModelService
+
+    def close(self) -> None:
+        """Release shared resources owned by this dependency graph."""
+        self.ollama_service.close()
 
 
 def build_default_dependencies(config: UvieConfig) -> DefaultDependencies:
     """Build the default services and one shared orchestrator from ``config``."""
     from uvie.adapters.models.ollama_adapter import OllamaAdapter
 
+    ollama_service = OllamaModelService(
+        base_url=str(config.models.ollama.base_url),
+        vision_model_id=str(config.models.ollama.model_id),
+        text_model_id=str(config.models.ollama.text_model_id),
+        timeout_seconds=int(config.models.ollama.timeout_seconds),
+        connection_timeout_seconds=int(config.models.ollama.connection_timeout_seconds),
+        vision_capability=str(config.models.ollama.vision_capability),
+    )
     underlying_adapter = OllamaAdapter(
         base_url=str(config.models.ollama.base_url),
         model_id=str(config.models.ollama.model_id),
         timeout_seconds=int(config.models.ollama.timeout_seconds),
         max_input_dimension=int(config.vision.default_max_dimension),
+        connection_timeout_seconds=int(config.models.ollama.connection_timeout_seconds),
+        client=ollama_service.client,
+        request_options=dict(config.models.ollama.request_options),
     )
     timeout_seconds = float(config.models.ollama.timeout_seconds)
     virl = VisionInferenceReliabilityLayer(
@@ -145,4 +162,5 @@ def build_default_dependencies(config: UvieConfig) -> DefaultDependencies:
         video_service=video_service,
         orchestrator=orchestrator,
         pdf_service=pdf_service,
+        ollama_service=ollama_service,
     )

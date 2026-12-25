@@ -32,12 +32,17 @@ class OllamaAdapter(VisionModelAdapter):
         model_id: str,
         timeout_seconds: int = 180,
         max_input_dimension: int = 1024,
+        connection_timeout_seconds: int = 10,
+        client: httpx.Client | None = None,
+        request_options: dict[str, Any] | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._model_id = model_id
-        self._timeout = httpx.Timeout(timeout_seconds, connect=10.0)
-        self._client = httpx.Client(base_url=self._base_url, timeout=self._timeout)
+        self._timeout = httpx.Timeout(timeout_seconds, connect=connection_timeout_seconds)
+        self._owns_client = client is None
+        self._client = client or httpx.Client(base_url=self._base_url, timeout=self._timeout)
         self._max_input_dimension = max_input_dimension
+        self._request_options = dict(request_options or {})
         self._digest_checked = False
         self._model_digest_cache: str | None = None
 
@@ -116,6 +121,9 @@ class OllamaAdapter(VisionModelAdapter):
             "images": [image_b64],
             "stream": False,
         }
+        # Optional model-specific parameters are additive and never replace the
+        # core request fields unless explicitly provided by configuration.
+        payload.update(self._request_options)
 
         try:
             response = self._client.post("/api/generate", json=payload)
@@ -142,7 +150,8 @@ class OllamaAdapter(VisionModelAdapter):
         raise NotImplementedError("Video analysis not supported by Ollama adapter yet.")
 
     def close(self) -> None:
-        self._client.close()
+        if self._owns_client:
+            self._client.close()
 
     def _encode_image(self, asset: MediaAsset) -> str:
         path = Path(asset.storage_ref or asset.source_name)

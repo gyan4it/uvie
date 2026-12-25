@@ -1,6 +1,6 @@
 # UVIE Known Limitations
 
-Version: 0.1.0
+Version: 2.2.1
 Status: Pre-release baseline
 
 ## 1. Model-related limitations
